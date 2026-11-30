@@ -5,6 +5,7 @@ import {
   siSupabase, siTailwindcss, siTensorflow, siTypescript, siVite, siVitest,
   siCplusplus, siFastapi, siLinear, siJira, siGithubactions, siMysql, siSocketdotio, siKeycloak,
   siClaude, siGithubcopilot, siGooglegemini, siZod, siReactquery,
+  siAmazondynamodb, siSqlite, siFirebase, siAwslambda, siAmazons3, siCaddy, siVercel, siAmazonsqs, siAmazonec2,
 } from "simple-icons";
 
 /* A tool as a pill: its official logo in its brand colour (Simple Icons,
@@ -24,6 +25,8 @@ const ICONS = {
   "C++": siCplusplus, FastAPI: siFastapi, Linear: siLinear, Jira: siJira, "GitHub Actions": siGithubactions,
   MySQL: siMysql, "Socket.IO": siSocketdotio, Keycloak: siKeycloak, "Claude Code": siClaude,
   "GitHub Copilot": siGithubcopilot, Gemini: siGooglegemini, Zod: siZod, "React Query": siReactquery,
+  DynamoDB: siAmazondynamodb, SQLite: siSqlite, Firebase: siFirebase, "AWS Lambda": siAwslambda, S3: siAmazons3,
+  Caddy: siCaddy, Vercel: siVercel, SQS: siAmazonsqs, EC2: siAmazonec2, "AWS CDK": siAmazonwebservices,
 };
 
 const luminance = (hex) => {
