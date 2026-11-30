@@ -51,7 +51,7 @@ export default function SiteFooter({ name, github, linkedin, email, resume }) {
               href={resume}
               className="font-bold text-ink underline decoration-cta decoration-2 underline-offset-[6px] hover:text-cta"
             >
-              Request resume
+              Resume<span className="sr-only"> (PDF)</span>
             </a>
           </li>
         </ul>

@@ -344,11 +344,17 @@ function App() {
               >
                 {PROFILE.name}
               </h1>
+              <p
+                className="rise m-0 mt-6 max-w-[38rem] text-[1.25rem] leading-[1.5] font-medium text-ink/80"
+                style={{ "--i": 2 }}
+              >
+                {PROFILE.intro}
+              </p>
               <div className="rise mt-9 flex flex-wrap gap-4" style={{ "--i": 3 }}>
                 <Button href={EMAIL} tone="accent">
                   Email me
                 </Button>
-                <Button href={RESUME}>Request resume</Button>
+                <Button href={RESUME}>Download resume</Button>
                 <Button href={link("LinkedIn")}>LinkedIn</Button>
               </div>
             </div>
@@ -493,7 +499,7 @@ function App() {
             </h2>
             <p className="m-0 mt-6 max-w-[36rem] text-[1.25rem] leading-[1.5] font-medium text-ink/80">
               I'm looking for an internship from {PROFILE.availability}. Email is the fastest way to
-              reach me, and I'm happy to send my resume on request.
+              reach me.
             </p>
             <div className="pointer-events-auto mt-9 flex flex-wrap gap-4">
               <Button href={EMAIL} tone="accent">

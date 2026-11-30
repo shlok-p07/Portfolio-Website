@@ -110,7 +110,7 @@ export default function SiteHeader({ name, nav, resume }) {
           className="flex min-w-0 items-center gap-3 justify-self-start font-display text-[1.125rem] font-semibold text-ink no-underline"
         >
           <img src="/sp.svg" alt="" className="size-9 shrink-0 border-2 border-ink bg-[#fff]" />
-          <span className="truncate max-[22rem]:sr-only lg:max-xl:sr-only">{name}</span>
+          <span className="truncate max-[30rem]:sr-only lg:max-xl:sr-only">{name}</span>
         </a>
 
         <nav aria-label="Sections" className="hidden justify-self-center lg:block">
@@ -136,10 +136,7 @@ export default function SiteHeader({ name, nav, resume }) {
             href={resume}
             className="whitespace-nowrap border-2 border-ink bg-cta px-4 py-2 text-[0.9375rem] font-bold text-on-cta no-underline transition-colors hover:bg-ink hover:text-paper"
           >
-            {/* Phones get the short label so the name keeps its room; screen
-                readers always hear the full one. */}
-            <span aria-hidden="true" className="sm:hidden">Resume</span>
-            <span className="sr-only sm:not-sr-only">Request resume</span>
+            Resume<span className="sr-only"> (PDF)</span>
           </a>
 
           <button

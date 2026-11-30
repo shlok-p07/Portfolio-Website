@@ -437,13 +437,7 @@ export const CONTACT = [
   { label: "Email", value: "patel.s15@northeastern.edu", href: "mailto:patel.s15@northeastern.edu" },
   { label: "LinkedIn", value: "@-shlokpatel", href: "https://www.linkedin.com/in/-shlokpatel" },
   { label: "GitHub", value: "@shlok-p07", href: "https://github.com/shlok-p07" },
-  // The resume carries client figures under NDA, so it is sent on request
-  // rather than hosted publicly.
-  {
-    label: "Resume",
-    value: "On request",
-    href: `mailto:patel.s15@northeastern.edu?subject=${encodeURIComponent("Resume request")}&body=${encodeURIComponent("Hi Shlok,\n\nCould you send me a copy of your resume?\n\nThanks,\n")}`,
-  },
+  { label: "Resume", value: "PDF", href: "/Shlok_Patel_Resume.pdf" },
 ];
 
 /* Every dated list reads newest first: by start month, then ongoing
