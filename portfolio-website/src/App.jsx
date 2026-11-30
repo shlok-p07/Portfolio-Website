@@ -344,6 +344,12 @@ function App() {
               >
                 {PROFILE.name}
               </h1>
+              <p
+                className="rise m-0 mt-6 max-w-[38rem] text-[1.25rem] leading-[1.5] font-medium text-ink/80"
+                style={{ "--i": 2 }}
+              >
+                {PROFILE.intro}
+              </p>
               <div className="rise mt-9 flex flex-wrap gap-4" style={{ "--i": 3 }}>
                 <Button href={EMAIL} tone="accent">
                   Email me

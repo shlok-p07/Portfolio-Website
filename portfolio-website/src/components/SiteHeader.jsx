@@ -110,7 +110,7 @@ export default function SiteHeader({ name, nav, resume }) {
           className="flex min-w-0 items-center gap-3 justify-self-start font-display text-[1.125rem] font-semibold text-ink no-underline"
         >
           <img src="/sp.svg" alt="" className="size-9 shrink-0 border-2 border-ink bg-[#fff]" />
-          <span className="truncate max-[22rem]:sr-only lg:max-xl:sr-only">{name}</span>
+          <span className="truncate max-[30rem]:sr-only lg:max-xl:sr-only">{name}</span>
         </a>
 
         <nav aria-label="Sections" className="hidden justify-self-center lg:block">
