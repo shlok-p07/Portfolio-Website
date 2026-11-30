@@ -316,6 +316,7 @@ const RESEARCH_RAW = [
   {
     title: "Artificial Intelligence Coding Tools in Computer Science Education",
     visual: "study",
+    venue: "Co-author · SIGCSE TS 2027",
     summary: "A study comparing four AI coding assistants with human programmers on generation, debugging and refactoring tasks in computer science education.",
     role: "Undergraduate Researcher",
     group: "Intelligent Automation (IoT) Research Group, Northeastern University",
@@ -332,7 +333,7 @@ const RESEARCH_RAW = [
   {
     title: "Fighting AI-Generated Phishing with AI-Generated Training: Adaptive, Role-Specific Simulation with Calibration Scoring",
     visual: "loop",
-    venue: "Submitted to WiCyS 2027",
+    venue: "First author · WiCyS 2027",
     summary: "A study of adaptive, AI-generated phishing training built on the PhishAware platform, which directs practice toward each learner's weaknesses and identifies learners who are confidently incorrect.",
     role: "Undergraduate Researcher",
     group: "Northeastern University",
@@ -442,7 +443,13 @@ export const CONTACT = [
   { label: "Email", value: "patel.s15@northeastern.edu", href: "mailto:patel.s15@northeastern.edu" },
   { label: "LinkedIn", value: "@-shlokpatel", href: "https://www.linkedin.com/in/-shlokpatel" },
   { label: "GitHub", value: "@shlok-p07", href: "https://github.com/shlok-p07" },
-  { label: "Resume", value: "PDF", href: encodeURI("/Shlok Patel's Resume(CS).pdf") },
+  // The resume carries client figures under NDA, so it is sent on request
+  // rather than hosted publicly.
+  {
+    label: "Resume",
+    value: "On request",
+    href: `mailto:patel.s15@northeastern.edu?subject=${encodeURIComponent("Resume request")}&body=${encodeURIComponent("Hi Shlok,\n\nCould you send me a copy of your resume?\n\nThanks,\n")}`,
+  },
 ];
 
 /* Every dated list reads newest first: by start month, then ongoing
