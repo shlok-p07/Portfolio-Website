@@ -134,9 +134,12 @@ export default function SiteHeader({ name, nav, resume }) {
 
           <a
             href={resume}
-            className="border-2 border-ink bg-cta px-4 py-2 text-[0.9375rem] font-bold text-on-cta no-underline transition-colors hover:bg-ink hover:text-paper"
+            className="whitespace-nowrap border-2 border-ink bg-cta px-4 py-2 text-[0.9375rem] font-bold text-on-cta no-underline transition-colors hover:bg-ink hover:text-paper"
           >
-            Resume<span className="sr-only"> (PDF)</span>
+            {/* Phones get the short label so the name keeps its room; screen
+                readers always hear the full one. */}
+            <span aria-hidden="true" className="sm:hidden">Resume</span>
+            <span className="sr-only sm:not-sr-only">Request resume</span>
           </a>
 
           <button
