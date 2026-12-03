@@ -236,7 +236,6 @@ const EXPERIENCE_RAW = [
     org: "NU Oasis",
     logo: oasisLogo,
     mark: "OASIS",
-    github: "https://github.com/Oasis-NEU/f26-group-8",
     start: "2026-01",
     end: null,
     context: "Northeastern University",
