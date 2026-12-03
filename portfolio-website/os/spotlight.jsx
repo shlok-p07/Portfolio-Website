@@ -7,7 +7,7 @@ import { getOutlook, model, fmt, day } from "./forecast.js";
 function index({ open, setWallpaper, restart }) {
   const items = [];
   const add = (group, label, sub, glyph, run, words = "", app) => items.push({ group, label, sub, glyph, run, app, hay: `${label} ${sub} ${words}`.toLowerCase() });
-  for (const [id, a] of Object.entries(APPS)) add("Apps", a.title, "Open", a.glyph, () => open(id), id, id);
+  for (const [id, a] of Object.entries(APPS)) if (!(a.desktopOnly && matchMedia("(max-width: 760px)").matches)) add("Apps", a.title, "Open", a.glyph, () => open(id), id, id);
   for (const [folder, list] of Object.entries(FOLDERS)) for (const x of list) {
     if (x.href) { // the Code folder: straight to the repository (or an email for a private one)
       add("Code", x.label, x.sub, x.request ? "mail" : "code", () => (x.request ? location.assign(x.href) : window.open(x.href, "_blank", "noopener")), "repo repository github source code");

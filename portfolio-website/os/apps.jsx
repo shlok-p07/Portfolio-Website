@@ -16,6 +16,19 @@ export const WALLS = { "/life/forest.webp": "/wall/forest.webp", "/life/wing.web
 export const DEFAULT_WALL = "/wall/forest.webp";
 export const WALL_LIST = Object.entries(WALLS).map(([src, wall]) => ({ wall, thumb: src, caption: PHOTOS.find((p) => p.src === src).caption }));
 export const MOD = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl ";
+/* window shortcuts: Option on a Mac, Alt elsewhere (the browser keeps ⌘W and Ctrl+W for its tabs).
+   Matched on the physical key, because Option turns letters into symbols on a Mac. */
+export const ALT = MOD === "⌘" ? "⌥" : "Alt ";
+export const SHORTCUTS = [
+  { act: "close", code: "KeyW", key: "W", label: "Close the window" },
+  { act: "min", code: "KeyM", key: "M", label: "Minimise it to the dock" },
+  { act: "max", code: "ArrowUp", key: "↑", label: "Fill the screen" },
+  { act: "restore", code: "ArrowDown", key: "↓", label: "Restore its size" },
+  { act: "left", code: "ArrowLeft", key: "←", label: "Snap to the left half" },
+  { act: "right", code: "ArrowRight", key: "→", label: "Snap to the right half" },
+  { act: "next", code: "Backquote", key: "`", label: "Bring the next window forward" },
+];
+export const keyFor = (act) => { const s = SHORTCUTS.find((x) => x.act === act); return { show: `${ALT}${s.key}`, aria: `Alt+${s.code.replace(/^Key/, "")}` }; };
 export function useCopy() {
   const [copied, setCopied] = useState(false);
   const copy = async () => { try { await navigator.clipboard.writeText(MAIL.value); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { location.assign(MAIL.href); } };
@@ -38,6 +51,7 @@ const G = {
   wall: <><path d="M3 5h18v14H3z" /><path d="M3 16l5-5 4 4 3-3 6 6" /></>,
   copy: <><path d="M8 8h12v12H8z" /><path d="M16 8V4H4v12h4" /></>,
   code: <><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15" /></>,
+  keys: <><path d="M3 6h18v12H3z" /><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10" /></>,
 };
 export const Ext = () => <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9" /></svg>;
 export const Glyph = ({ id, size = 22 }) => (
@@ -62,14 +76,13 @@ function About() {
       <img className="about-face" src="/headshot.webp" alt="Shlok Patel in a suit and tie" />
       <div className="about-main">
         <h1>Shlok Patel</h1>
-        <p className="about-line">Software engineer.</p>
         <dl className="spec">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         <p className="row">
           <Btn solid href="/Shlok_Patel_Resume.pdf">Resume</Btn>
           <Btn href={CONTACT[1].href}>LinkedIn</Btn>
           <Btn href={CONTACT[2].href}>GitHub</Btn>
         </p>
-        <p className="hint">Everything here runs. Press <kbd>{MOD}K</kbd> to find anything, right‑click the desktop, or drag a window to a screen edge.</p>
+        <p className="hint">Press <kbd>{MOD}K</kbd> to find anything.</p>
       </div>
     </div>
   );
@@ -259,6 +272,40 @@ export function Files({ start = "Projects", pick }) {
   );
 }
 
+/* ---------- Keyboard shortcuts ---------- */
+/* Each row lights up when its keys are pressed anywhere on the desktop. Clicking a row does the same
+   thing to the window behind this one, so it can be tried without a keyboard. */
+function Shortcuts({ act, behind }) {
+  const [hit, setHit] = useState(null);
+  useEffect(() => {
+    let t;
+    const on = (e) => { setHit(e.detail); clearTimeout(t); t = setTimeout(() => setHit(null), 600); };
+    addEventListener("os-shortcut", on);
+    return () => { removeEventListener("os-shortcut", on); clearTimeout(t); };
+  }, []);
+  return (
+    <div className="keys">
+      <p className="keys-lead">{behind ? <>Press the keys, or click a row to try it on <b>{behind}</b>.</> : "Open another window, then press the keys or click a row to try them on it."}</p>
+      <ul className="keys-list">
+        {SHORTCUTS.map((s) => (
+          <li key={s.act}><button className={hit === s.act ? "is-hit" : ""} disabled={!behind} onClick={() => act(s.act, "keys")}>
+            <kbd>{ALT}{s.key}</kbd><span>{s.label}</span>
+          </button></li>
+        ))}
+        <li><span className="keys-row"><kbd>{MOD}K</kbd><span>Search everything</span></span></li>
+        <li><span className="keys-row"><kbd>?</kbd><span>Show this list</span></span></li>
+      </ul>
+      <p className="keys-h">With the mouse</p>
+      <ul className="keys-list is-mouse">
+        <li><span className="keys-row"><span>Drag a title bar to a screen edge</span><span>Snap it</span></span></li>
+        <li><span className="keys-row"><span>Double-click a title bar</span><span>Fill the screen</span></span></li>
+        <li><span className="keys-row"><span>Drag the bottom-right corner</span><span>Resize it</span></span></li>
+        <li><span className="keys-row"><span>Right-click the desktop</span><span>Change the wallpaper</span></span></li>
+      </ul>
+    </div>
+  );
+}
+
 /* ---------- Terminal ---------- */
 const APPS_FOR_CMD = ["about", "forecast", "phish", "dining", "files", "photos", "resume"];
 function Terminal({ open }) {
@@ -362,4 +409,5 @@ export const APPS = {
   terminal: { title: "Terminal", glyph: "terminal", w: 660, h: 420, C: Terminal },
   photos: { title: "Photos", glyph: "photos", w: 820, h: 560, C: Photos },
   resume: { title: "Resume.pdf", glyph: "resume", w: 720, h: 680, C: Resume },
+  keys: { title: "Keyboard shortcuts", glyph: "keys", w: 500, h: 560, autoHeight: true, desktopOnly: true, C: Shortcuts },
 };
