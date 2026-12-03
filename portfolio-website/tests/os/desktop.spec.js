@@ -23,6 +23,8 @@ test("desktop: windows, dock apps, terminal, forecaster, quiz, restart", async (
   check("About is centred", await ev(`(()=>{const r=${winOf("About Shlok")}.getBoundingClientRect();return Math.abs(r.left+r.width/2-innerWidth/2)<2})()`));
   check("launch uses the forest wallpaper", (await ev("document.querySelector('.desk').style.getPropertyValue('--wall')")).includes("forest"));
   await click('.dock button[aria-label^="LevelEdge"]'); await sleep(1800);
+  // the live API can take a few seconds (the app falls back to a saved run after 8), so wait for the answer
+  for (let k = 0; k < 40 && (await ev("document.querySelector('.fc-prob')?.textContent")) === "--"; k++) await sleep(250);
   check("forecaster shows a probability", /\d+%|[<>]\d+%/.test(await ev("document.querySelector('.fc-prob').textContent")), await ev("document.querySelector('.fc-prob').textContent"));
 
   // drag About by its title bar
