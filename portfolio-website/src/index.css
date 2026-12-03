@@ -216,6 +216,17 @@
 
   /* Explorer: a newly chosen entry's logo settles in first, then its
      write-up; switching groups deals the list in one entry at a time. */
+  /* A project's live page scrolls past inside its frame while pointed at
+     or focused, and eases back to the top when left. */
+  .screen-img {
+    object-position: 50% 0%;
+    transition: object-position 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .screen:hover .screen-img,
+  .screen:focus-visible .screen-img {
+    object-position: 50% 100%;
+    transition: object-position 7s cubic-bezier(0.45, 0, 0.55, 1) 250ms;
+  }
   .logo-in {
     animation: logo-in 600ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
@@ -398,6 +409,12 @@
   }
   .print:hover .print-img {
     transform: none;
+  }
+  .screen-img,
+  .screen:hover .screen-img,
+  .screen:focus-visible .screen-img {
+    object-position: 50% 0%;
+    transition: none;
   }
   .lightbox[open] .lightbox-frame,
   .lightbox[open] .lightbox-img,

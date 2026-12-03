@@ -27,7 +27,7 @@ export default function SiteFooter({ name, github, linkedin, email, resume }) {
             <img src="/sp.svg" alt="" className="size-9 shrink-0 border-2 border-ink bg-[#fff]" />
             {name}
           </a>
-          <span className="font-mono text-[0.8125rem] text-ink/60">© {new Date().getFullYear()}. All rights reserved.</span>
+          <span suppressHydrationWarning className="font-mono text-[0.8125rem] text-ink/60">© {new Date().getFullYear()}. All rights reserved.</span>
         </div>
 
         <ul className="m-0 flex list-none items-center gap-1 p-0">

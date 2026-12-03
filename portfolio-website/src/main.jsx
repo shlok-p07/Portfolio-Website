@@ -1,14 +1,16 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/react"
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-      <App />
+import { StrictMode } from "react";
+import { hydrateRoot } from "react-dom/client";
+import "./index.css";
+import App from "./App.jsx";
+import Shell from "./Shell.jsx";
 
-    <Analytics />
-  <SpeedInsights/>
+// The page arrives already rendered (scripts/prerender.mjs); React takes
+// over the existing HTML instead of building it again.
+hydrateRoot(
+  document.getElementById("root"),
+  <StrictMode>
+    <Shell>
+      <App />
+    </Shell>
   </StrictMode>,
-)
+);

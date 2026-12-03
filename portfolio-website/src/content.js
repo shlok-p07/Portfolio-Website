@@ -8,11 +8,16 @@ import rainfallLogo from "./assets/logos/rainfall.webp";
 import nudiningLogo from "./assets/logos/nudining.webp";
 import phishawareLogo from "./assets/logos/phishaware.svg";
 import leveledgeLogo from "./assets/logos/leveledge.svg";
+import phishawareShot from "./assets/shots/phishaware.webp";
+import leveledgeShot from "./assets/shots/leveledge.webp";
+import nurateonShot from "./assets/shots/nurateon.webp";
 
 
 const PROJECTS_RAW = [
   {
     title: "PhishAware",
+    shot: phishawareShot,
+    shotAlt: "PhishAware's home page: the headline \"Train your team to catch the phishing your filters miss\" beside a simulated inbox with three phishing cues flagged",
     client: "CS 4530 (Fundamentals of Software Engineering)",
     logo: phishawareLogo,
     mark: "PA",
@@ -20,7 +25,7 @@ const PROJECTS_RAW = [
     start: "2026-07",
     end: "2026-11",
     period: "Jul — Nov 2026",
-    overview: "A phishing-awareness platform built for CS 4530 that writes role-specific attacks across six channels and grades each learner on the cues they miss. I led a three-person team, owned the AWS infrastructure and the machine learning, and took it to production. It is the basis of my first-authored WiCyS 2027 poster with Prof. Sarita Singh.",
+    overview: "A phishing-awareness platform built for CS 4530 that writes role-specific attacks across six channels and grades each learner on the cues they miss. I led a three-person team, owned the AWS infrastructure and the machine learning, and took it to production.",
     highlights: [
       "Ran the full stack in 631 MB of a 2 GB Graviton EC2 instance, provisioned in under three minutes, by defining it as one AWS CDK stack: Docker Compose with Caddy for TLS, secrets in SSM Parameter Store, the model in S3, access through Session Manager with no SSH, and no NAT gateway, which saves about $32 a month.",
       "Placed each new learner at a starting difficulty by predicting their awareness score within ±5 points 85% of the time on 20,000 held-out records (R² 0.94), with a histogram gradient-boosting model served over FastAPI.",
@@ -35,6 +40,8 @@ const PROJECTS_RAW = [
   },
   {
     title: "LevelEdge",
+    shot: leveledgeShot,
+    shotAlt: "LevelEdge's practice portfolio dashboard in dark mode: the account value, this week's mix of stocks, bonds and cash, and the markets it can own",
     logo: leveledgeLogo,
     mark: "LE",
     org: "Independent project",
@@ -71,10 +78,13 @@ const PROJECTS_RAW = [
       "Let users train, evaluate and stress-test the agents without writing code by building a five-page Streamlit dashboard.",
     ],
     stack: "Python, PyTorch, Stable-Baselines3, Gymnasium, NumPy, pandas, SciPy, Streamlit",
+    demo: "https://reinforcementlearning-terminal.streamlit.app/",
     github: "https://github.com/shlok-p07/Reinforcement-Learning---Derivative-Hedging",
   },
   {
     title: "NURateOn",
+    shot: nurateonShot,
+    shotAlt: "NURateOn's Today page: which dining halls are open, Stetson East's hours on a green band, and cards for the other two halls",
     logo: nudiningLogo,
     mark: "NUR",
     org: "NU Oasis",
@@ -125,7 +135,7 @@ const EXPERIENCE_RAW = [
     overview: "Software engineer on a ten-person team building NU Hire, a hiring simulation for Khoury College in which student teams screen resumes, evaluate recorded interviews and negotiate an offer while an advisor introduces complications in real time. It pilots in CS 1210 in Spring 2027. I lead the AI resume screener and own the project's release reliability: continuous integration, database migrations, container builds and end-to-end quality assurance.",
     points: [
       "Made it impossible to send a student's raw resume to Gemini by branding redacted text as its own TypeScript type, which only the redaction step can create, so a leak is a compile error rather than a code-review catch; no contact details leaked across eight resume layouts.",
-      "Kept one uploaded resume from freezing a live class, since Node runs on a single thread, by anchoring the four regexes that rescanned the text from every character; worst-case time on a 200 KB adversarial file fell from 81 seconds to 26 milliseconds.",
+      "Kept one uploaded resume from freezing a live class, since Node runs on a single thread, by anchoring the four regexes that rescanned the text from every character; worst-case time on a 200 KB adversarial file fell from more than two minutes to 27 milliseconds.",
       "Set the direction for resume screening with a decision document the team adopted, after comparing keyword matching, an LLM and HackerRank's hiring agent: deterministic keyword ranking, with Gemini only explaining each score, so an outage never stalls a class. Then built the 0–100 matcher, its results table and repository.",
       "Gave the screener the text of every resume and job description by extracting it from PDFs on upload and backfilling existing records at each API start.",
       "Blocked broken changes from reaching main with a GitHub Actions gate of ten required checks, covering tests, a Docker build portable across x86 and ARM, migrations and a security audit.",
@@ -205,6 +215,8 @@ const EXPERIENCE_RAW = [
     group: "student",
     org: "Rainfall Learning",
     logo: rainfallLogo,
+    // the repository is private to the company, so the code is shown on request
+    codeOnRequest: true,
     mark: "RL",
     start: "2025-12",
     end: "2026-07",
@@ -280,7 +292,6 @@ const RESEARCH_RAW = [
   {
     title: "Fighting AI-Generated Phishing with AI-Generated Training: Adaptive, Role-Specific Simulation with Calibration Scoring",
     visual: "loop",
-    venue: "First author · WiCyS 2027",
     summary: "A study of adaptive, AI-generated phishing training built on the PhishAware platform, which directs practice toward each learner's weaknesses and identifies learners who are confidently incorrect.",
     role: "Undergraduate Researcher",
     group: "Northeastern University",
@@ -367,7 +378,7 @@ export const PROFILE = {
   certifications: "Bloomberg Market Concepts, Bloomberg Finance Fundamentals, Bloomberg Spreadsheet Analysis, AKUNA Options 101, CFI Financial Analysis and Modeling, AmplifyMe Finance Accelerator, Citi Markets Quantitative Analysis (MQA) Job Simulation (Forage), WSP Microsoft Excel",
 
   intro:
-    "I build backend systems, cloud infrastructure and applied ML, and I measure each against a baseline, reporting the result even when the answer is no. I join Travelers as a software engineering co-op in January 2027.",
+    "I study Computer Science and FinTech at Northeastern and build full-stack software, backend and cloud systems, and applied ML. I join Travelers as a software engineering co-op in January 2027.",
 };
 
 /* Roles kept to one line each: real, but with nothing yet worth a panel. */

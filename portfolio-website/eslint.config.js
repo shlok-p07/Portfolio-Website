@@ -6,7 +6,7 @@ import react from 'eslint-plugin-react'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'dist-server', 'proto', '.impeccable', 'test-results', 'playwright-report']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
@@ -32,7 +32,12 @@ export default defineConfig([
     },
   },
   {
-    files: ['vite.config.js', '*.config.js'],
+    // ShlokOS shares constants between its modules; fast refresh is a dev nicety it can do without
+    files: ['os/**/*.{js,jsx}'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
+    files: ['vite.config.js', '*.config.js', 'tests/**/*.js'],
     languageOptions: {
       globals: globals.node,
     },
