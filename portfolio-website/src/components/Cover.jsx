@@ -38,3 +38,51 @@ export default function LogoHeader({ mark, logo, repo }) {
     </div>
   );
 }
+
+const host = (href) => new URL(href).host.replace(/^www\./, "");
+
+/* A project's detail header when it has a live site: the real page in a
+   plain browser frame, opening the site on click. The capture is the whole
+   page, so pointing at it or focusing it scrolls the page past inside the
+   frame, the way a visitor would read it. Still for reduced motion. */
+export function Screen({ shot, logo, mark, repo }) {
+  const repoName = repo && new URL(repo).pathname.split("/").filter(Boolean).at(-1);
+  return (
+    <a
+      href={shot.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="screen group block border-b-2 border-ink bg-plate text-ink no-underline"
+    >
+      <span className="flex items-center gap-3 border-b-2 border-ink bg-paper px-4 py-2.5 sm:px-5">
+        <span aria-hidden="true" className="flex h-7 w-10 shrink-0 items-center justify-center border-2 border-ink bg-plate px-1 text-on-plate">
+          {logo ? (
+            <img src={logo} alt="" className="h-5 w-auto max-w-8 object-contain" />
+          ) : (
+            <span className="font-display text-[0.6875rem] font-semibold">{mark}</span>
+          )}
+        </span>
+        <span className="min-w-0 truncate font-mono text-[0.8125rem] font-bold">{host(shot.href)}</span>
+        {repoName && (
+          <span aria-hidden="true" className="hidden items-center gap-1.5 font-mono text-[0.6875rem] text-ink/65 sm:inline-flex">
+            <svg viewBox="0 0 24 24" className="size-3 shrink-0 fill-current">
+              <path d={siGithub.path} />
+            </svg>
+            {repoName}
+          </span>
+        )}
+        <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-[0.8125rem] font-bold group-hover:underline">
+          <span className="max-sm:hidden">Open live site</span>
+          <span className="sm:hidden">Open</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3">
+            <path d="M5 3h8v8M13 3 3 13" fill="none" stroke="currentColor" strokeWidth="2" />
+          </svg>
+          <span className="sr-only"> (opens in a new tab)</span>
+        </span>
+      </span>
+      <span className="block aspect-[16/10] overflow-hidden">
+        <img src={shot.src} alt={shot.alt} loading="lazy" decoding="async" className="screen-img block size-full object-cover" />
+      </span>
+    </a>
+  );
+}

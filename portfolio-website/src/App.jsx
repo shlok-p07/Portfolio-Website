@@ -59,6 +59,7 @@ const PROJECT_ITEMS = PROJECTS.map((p) => ({
   logo: p.logo,
   mark: p.mark,
   repo: p.github,
+  shot: p.shot && { src: p.shot, alt: p.shotAlt, href: p.demo },
   links: [
     p.demo && { label: "Live demo", href: p.demo },
     p.github && { label: "Source code", href: p.github, primary: true },
@@ -333,14 +334,8 @@ function App() {
           <Contours className="absolute inset-0 size-full" />
           <Wrap className="pointer-events-none relative grid items-center gap-14 py-16 sm:py-20 md:grid-cols-[minmax(0,1fr)_15rem] md:gap-10 lg:min-h-[calc(100svh-4.25rem)] lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-14">
             <div className="pointer-events-auto">
-              <p
-                className="rise m-0 inline-block border-2 border-ink bg-paper px-3 py-1 text-[0.9375rem] font-bold text-ink shadow-[3px_3px_0_0_var(--color-brand)]"
-                style={{ "--i": 0 }}
-              >
-                Computer Science and FinTech, Northeastern University
-              </p>
               <h1
-                className="rise m-0 mt-6 font-display text-[clamp(3.5rem,9vw,7.5rem)] leading-[0.92] font-semibold tracking-[-0.03em]"
+                className="rise m-0 font-display text-[clamp(3.5rem,9vw,7.5rem)] leading-[0.92] font-semibold tracking-[-0.03em]"
                 style={{ "--i": 1 }}
               >
                 {PROFILE.name}
@@ -407,7 +402,7 @@ function App() {
           />
           <div className="mt-10 border-t-2 border-ink pt-6">
             <h3 className="m-0 font-mono text-[0.75rem] font-bold text-ink/65">Also</h3>
-            <ul className="m-0 mt-3 max-w-[68ch] list-none p-0">
+            <ul className="m-0 mt-3 max-w-[40rem] list-none p-0">
               {EXPERIENCE_ALSO.map((t) => (
                 <li key={t} className="mt-2 flex gap-3 first:mt-0 text-[0.9375rem] text-ink/85">
                   <span aria-hidden="true" className="mt-[0.6em] size-1.5 shrink-0 bg-brand" />
