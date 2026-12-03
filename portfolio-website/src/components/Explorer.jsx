@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import LogoHeader, { LogoPlate } from "./Cover";
+import LogoHeader, { LogoPlate, Screen } from "./Cover";
 import ToolPill from "./ToolPill";
 
 /* A switch and a master-detail view, shared by Experience and Projects. The
@@ -62,7 +62,11 @@ const Detail = ({ item, pointsLabel }) => {
   const hasMore = item.points.length > 0 || item.tools.length > 0;
   return (
     <article className="overflow-hidden border-2 border-ink bg-paper shadow-hard">
-      <LogoHeader mark={item.mark} logo={item.logo} repo={item.repo} />
+      {item.shot ? (
+        <Screen shot={item.shot} logo={item.logo} mark={item.mark} repo={item.repo} />
+      ) : (
+        <LogoHeader mark={item.mark} logo={item.logo} repo={item.repo} />
+      )}
       <div className="p-6 sm:p-8">
         <div className="swap" style={{ "--i": 1 }}>
           <p className="m-0 font-mono text-[0.75rem] text-ink/65">{item.period}</p>
@@ -71,7 +75,7 @@ const Detail = ({ item, pointsLabel }) => {
           </h3>
           <p className="m-0 mt-2 text-[0.9375rem] font-medium text-ink/75">{item.where}</p>
         </div>
-        <p className="swap m-0 mt-5 max-w-[56ch] text-ink/85" style={{ "--i": 2 }}>
+        <p className="swap m-0 mt-5 max-w-[36rem] text-ink/85" style={{ "--i": 2 }}>
           {item.overview}
         </p>
 
@@ -81,7 +85,7 @@ const Detail = ({ item, pointsLabel }) => {
               {item.points.length > 0 && (
                 <>
                   <h4 className="m-0 mt-8 mb-3 font-mono text-[0.75rem] font-bold text-ink/65">{pointsLabel}</h4>
-                  <ul className="m-0 max-w-[58ch] list-none p-0">
+                  <ul className="m-0 max-w-[37rem] list-none p-0">
                     {item.points.map((t, i) => (
                       <li key={t} className="unfold-item mt-3 flex gap-3 first:mt-0" style={{ "--i": i }}>
                         <span aria-hidden="true" className="mt-[0.65em] size-1.5 shrink-0 bg-brand" />
