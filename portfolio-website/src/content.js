@@ -370,28 +370,6 @@ export const PROFILE = {
     "I build backend systems, cloud infrastructure and applied ML, and I measure each against a baseline, reporting the result even when the answer is no. I join Travelers as a software engineering co-op in January 2027.",
 };
 
-/* Three claims a reviewer can check in one click, shown under the intro. */
-export const PROOF = [
-  {
-    figure: "81 s → 26 ms",
-    text: "worst case after one hostile resume upload could freeze a live class",
-    source: "NU Hire, pull request #134",
-    href: "https://github.com/Oasis-NEU/NUHire/pull/134",
-  },
-  {
-    figure: "Brier 0.185 → 0.126",
-    text: "on 4,800 held-out forecasts, 7% better than a Gaussian random walk",
-    source: "LevelEdge, live track record",
-    href: "https://leveledge.vercel.app/",
-  },
-  {
-    figure: "10,800 episodes",
-    text: "showed reinforcement learning does not out-hedge delta hedging, and the write-up says so",
-    source: "Derivative hedging, repository",
-    href: "https://github.com/shlok-p07/Reinforcement-Learning---Derivative-Hedging",
-  },
-];
-
 /* Roles kept to one line each: real, but with nothing yet worth a panel. */
 export const EXPERIENCE_ALSO = [
   "Quantitative analyst, Disrupt: The FinTech Initiative (Jan — May 2026), backtesting pairs-trading, mean-reversion and momentum signals in Python",

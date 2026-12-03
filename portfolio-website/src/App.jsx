@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { PROJECTS, EXPERIENCE, EXPERIENCE_ALSO, RESEARCH, TOOLKIT, PROFILE, PROOF, CONTACT } from "./content";
+import { PROJECTS, EXPERIENCE, EXPERIENCE_ALSO, RESEARCH, TOOLKIT, PROFILE, CONTACT } from "./content";
 import Contours from "./components/Contours";
 import About from "./components/About";
 import SiteHeader from "./components/SiteHeader";
@@ -351,23 +351,7 @@ function App() {
               >
                 {PROFILE.intro}
               </p>
-              <ul className="rise m-0 mt-7 max-w-[40rem] list-none p-0" style={{ "--i": 3 }} aria-label="Selected results">
-                {PROOF.map((p) => (
-                  <li key={p.href} className="border-t border-ink/20 last:border-b">
-                    <a href={p.href} {...newTab(p.href)} className="group flex flex-col gap-0.5 py-2.5 text-ink no-underline">
-                      <span className="text-[1rem] leading-[1.45]">
-                        <strong className="font-bold tabular-nums">{p.figure}</strong>{" "}
-                        <span className="text-ink/80">{p.text}</span>
-                      </span>
-                      <span className="font-mono text-[0.75rem] font-bold text-ink/65 group-hover:text-ink group-hover:underline">
-                        {p.source}
-                        <span className="sr-only"> (opens in a new tab)</span>
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <div className="rise mt-8 flex flex-wrap gap-4" style={{ "--i": 4 }}>
+              <div className="rise mt-9 flex flex-wrap gap-4" style={{ "--i": 3 }}>
                 <Button href={EMAIL} tone="accent">
                   Email me
                 </Button>
