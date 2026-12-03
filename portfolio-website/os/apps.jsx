@@ -62,7 +62,7 @@ function About() {
       <img className="about-face" src="/headshot.webp" alt="Shlok Patel in a suit and tie" />
       <div className="about-main">
         <h1>Shlok Patel</h1>
-        <p className="about-line">Software engineer who understands markets.</p>
+        <p className="about-line">Software engineer.</p>
         <dl className="spec">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         <p className="row">
           <Btn solid href="/Shlok_Patel_Resume.pdf">Resume</Btn>

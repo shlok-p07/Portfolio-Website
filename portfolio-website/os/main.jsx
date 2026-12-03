@@ -312,7 +312,7 @@ function Phone({ wallpaper, setWallpaper }) {
       {!A ? (
         <main className="home">
           <h1>Shlok Patel</h1>
-          <p>Software engineer who understands markets.</p>
+          <p>Software engineer.</p>
           <button className="p-search" onClick={() => setSpot(true)}><Glyph id="search" size={17} />Search projects, roles, or an S&amp;P 500 level</button>
           <ul className="grid">
             {[...DOCK, "resume"].map((id) => (
