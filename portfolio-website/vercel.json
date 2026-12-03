@@ -1,6 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/le/:path*", "destination": "https://d3fjtdwcrgebkyrrhwrje2xyva0jjjaq.lambda-url.us-east-1.on.aws/:path*" }
+    {
+      "source": "/le/:path*",
+      "destination": "https://d3fjtdwcrgebkyrrhwrje2xyva0jjjaq.lambda-url.us-east-1.on.aws/:path*"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/os",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/os/",
+      "destination": "/",
+      "permanent": true
+    }
   ]
 }
