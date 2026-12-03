@@ -302,7 +302,7 @@ const RESEARCH_RAW = [
 export const TOOLKIT = [
   {
     label: "Languages",
-    items: ["Python", "TypeScript", "JavaScript", "Java", "SQL", "HTML/CSS"],
+    items: ["Python", "TypeScript", "JavaScript", "Java", "SQL", "C++", "HTML/CSS"],
   },
   {
     label: "Backend",
@@ -330,7 +330,7 @@ export const TOOLKIT = [
   },
   {
     label: "AI & workflow",
-    items: ["Claude Code", "GitHub Copilot", "Groq", "Gemini"],
+    items: ["Claude Code", "GitHub Copilot", "Groq", "Gemini", "Linear", "Jira", "Figma"],
   },
 ];
 
