@@ -8,9 +8,8 @@ import { mountForecast, getOutlook, model, fmt, day } from "./forecast.js";
 const name = (p) => SHORT[p.title]?.title || p.title;
 const P = (t) => PROJECTS.find((p) => p.title === t);
 export const MAIL = CONTACT[0];
-/* the plain one-page portfolio (src/), for people who would rather read than poke around.
-   It is "/" while the OS lives at a sub-path; if the OS ever takes over "/", point this at the new home. */
-export const SIMPLE = "/";
+/* the plain one-page portfolio (src/), for people who would rather read than poke around; ShlokOS is "/" */
+export const SIMPLE = "/simple/";
 export { PHOTOS };
 /* full-size exports of the originals (metadata stripped); the other photos are web-sized and would blur */
 export const WALLS = { "/life/forest.webp": "/wall/forest.webp", "/life/wing.webp": "/wall/wing.webp", "/life/boston-harbor.webp": "/wall/boston-harbor.webp", "/life/seattle.webp": "/wall/seattle.webp", "/life/rainier.webp": "/wall/rainier.webp" };

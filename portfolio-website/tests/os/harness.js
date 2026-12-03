@@ -4,7 +4,7 @@ import { expect } from "@playwright/test";
 import { writeFileSync } from "node:fs";
 
 export function harness(page, testInfo) {
-  const BASE = new URL("/os/", testInfo.project.use.baseURL).href;
+  const BASE = new URL("/", testInfo.project.use.baseURL).href; // ShlokOS is the home page
   const origin = new URL(BASE).origin;
   const logs = [];
   // embedded sites (NURateOn, LevelEdge's dashboard) report their own errors through this page in WebKit;

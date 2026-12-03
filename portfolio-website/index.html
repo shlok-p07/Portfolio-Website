@@ -1,27 +1,12 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/sp.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>Shlok Patel</title>
-
-    <meta name="description" content="Shlok Patel — CS and FinTech student at Northeastern University. Backend, cloud and applied ML work, each measured against a baseline, with the decisions and results behind it." />
-    <meta name="theme-color" content="#0d1219" />
-    <meta name="color-scheme" content="dark light" />
-    <!-- Set the theme before first paint so the page never flashes white:
-         the visitor's saved choice, else dark, whatever the system setting.
-         src/theme.js keeps it in sync after load. -->
-    <script>
-      (function () {
-        var saved = null;
-        try { saved = localStorage.getItem("theme"); } catch (e) {}
-        var dark = saved !== "light";
-        document.documentElement.dataset.theme = dark ? "dark" : "light";
-        document.querySelector('meta[name="theme-color"]').content = dark ? "#0d1219" : "#ffffff";
-      })();
-    </script>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Shlok Patel</title>
+<link rel="icon" type="image/svg+xml" href="/sp.svg" />
+<meta name="description" content="Shlok Patel — CS and FinTech student at Northeastern University. Backend, cloud and applied ML work, each measured against a baseline, with the decisions and results behind it." />
+<meta name="theme-color" content="#000000" />
     <meta property="og:title" content="Shlok Patel" />
     <meta property="og:description" content="CS and FinTech at Northeastern. Backend, cloud and applied ML, measured against a baseline. Incoming software engineering co-op at Travelers, looking for an internship June to September 2027." />
     <meta property="og:type" content="website" />
@@ -61,22 +46,17 @@
         ]
       }
     </script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
-    <!-- One request per family: Fontshare drops every family after the
-         first when they share a request with display=swap. -->
-    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet" />
-    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="preload" as="image" href="/headshot.webp" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<link rel="preload" as="image" href="/wall/forest.webp" media="(min-width: 761px)" />
+<link rel="preload" as="image" href="/wall/phone/forest.webp" media="(max-width: 760px)" />
+</head>
+<body>
+<noscript>
+  <h1>Shlok Patel</h1>
+  <p>Software engineer who understands markets. CS and FinTech at Northeastern; software engineering co-op at Travelers from January 2027.</p>
+  <p>This page is ShlokOS, a small desktop whose apps run my work, and it needs JavaScript. <a href="/simple/">Read the simple portfolio</a> or the <a href="/Shlok_Patel_Resume.pdf">resume (PDF)</a>.</p>
+</noscript>
+<!-- painted before any script runs; React replaces it -->
+<div id="root"><div class="boot" aria-hidden="true"><span class="boot-mark">ShlokOS</span></div></div>
+<script type="module" src="/os/main.jsx"></script>
+</body>
 </html>

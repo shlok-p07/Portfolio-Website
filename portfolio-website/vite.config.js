@@ -9,7 +9,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {
-      input: { main: page('index.html'), os: page('os/index.html') },
+      // ShlokOS is the home page; the one-page portfolio lives at /simple/
+      input: { main: page('index.html'), simple: page('simple/index.html') },
     },
   },
   // LevelEdge's API sends no CORS headers, so ShlokOS reaches it through /le: this proxy in dev and

@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 test.use({ viewport: { width: 1440, height: 900 } });
 const win = (page, title) => page.locator(`.win[aria-label="${title}"]`);
 const boot = async (page) => {
-  await page.goto("/os/");
+  await page.goto("/");
   await page.evaluate(() => sessionStorage.setItem("shlokos-booted", "1"));
   await page.reload();
   await expect(win(page, "About Shlok")).toBeVisible();
@@ -21,6 +21,7 @@ test("every repository is in Files > Code, and private ones are on request", asy
     await expect(row).toHaveAttribute("href", `https://github.com/${repo}`);
     await expect(row).toHaveAttribute("target", "_blank");
   }
+  await expect(rows.filter({ hasText: "f26-group-8" }), "the Oasis mentoring repo is not listed").toHaveCount(0);
   const rainfall = rows.filter({ hasText: "Rainfall Learning" });
   await expect(rainfall).toContainText("code on request");
   await expect(rainfall).toHaveAttribute("href", /^mailto:.*subject=Rainfall%20Learning%20code$/);
@@ -68,7 +69,7 @@ test("apps wear real icons, and Photos shows the current wallpaper", async ({ pa
 });
 
 test("the simple site links the same work", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/simple/");
   await page.getByRole("tab", { name: /Derivative Hedging/ }).click();
   await expect(page.locator('a[href="https://reinforcementlearning-terminal.streamlit.app/"]')).toBeVisible();
   await page.getByRole("tab", { name: /NU Hire/ }).click();

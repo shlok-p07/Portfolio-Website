@@ -27,8 +27,8 @@ test("launch, Spotlight, snapping, right-click menu, simple version", async ({ p
   check("About no longer repeats the name in a Model row", !(await ev(`${win("About Shlok")}.innerText.includes('Model')`)));
   check("About hint fits inside its window", await ev(`(()=>{const c=${win("About Shlok")}.querySelector('.content');return c.scrollHeight<=c.clientHeight+1})()`), await ev(`(()=>{const c=${win("About Shlok")}.querySelector('.content');return c.scrollHeight+' vs '+c.clientHeight})()`));
   const simple = await ev("document.querySelector('.bar-pill')?.getAttribute('href')");
-  check("menu bar links the simple version", simple === "/", simple);
-  const home = await ev("fetch('/').then(r=>r.text()).then(t=>[t.includes('Shlok Patel'), t.length])");
+  check("menu bar links the simple version", simple === "/simple/", simple);
+  const home = await ev("fetch('/simple/').then(r=>r.text()).then(t=>[t.includes('Projects') && t.includes('Experience'), t.length])");
   check("simple version serves the one-page portfolio", home[0], `${home[1]} bytes`);
   check("launch opens only About Shlok", (await ev("[...document.querySelectorAll('.win')].map(w=>w.getAttribute('aria-label')).join()")) === "About Shlok");
   await ev("document.querySelector('.dock [aria-label^=LevelEdge]').click()"); await sleep(1500);
@@ -128,7 +128,7 @@ test("launch, Spotlight, snapping, right-click menu, simple version", async ({ p
 
   // --- phone
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }); await sleep(800);
-  check("phone home links the simple version", (await ev("document.querySelector('.p-simple')?.getAttribute('href')")) === "/");
+  check("phone home links the simple version", (await ev("document.querySelector('.p-simple')?.getAttribute('href')")) === "/simple/");
   check("phone home has no Mail", !(await ev("[...document.querySelectorAll('.grid button')].some(b=>b.textContent==='Mail')")));
   await shot("t3-phone.png");
   await ev("document.querySelector('.p-search').click()"); await sleep(300); await type("7000"); await sleep(400);
