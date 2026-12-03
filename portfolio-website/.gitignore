@@ -41,3 +41,9 @@ coverage/
 # Cache
 .cache/
 dist-server
+test-results/
+playwright-report/
+
+# local design prototypes and the design tool's state
+proto/
+.impeccable/
