@@ -12,7 +12,7 @@ test("window shortcuts snap, fill, restore, minimise and close the front window"
   await page.reload();
   await expect(win(page, "About Shlok")).toBeVisible();
   await expect(win(page, "About Shlok").locator(".about-main p").first()).not.toHaveText(/Software engineer/);
-  await expect(win(page, "About Shlok").locator(".hint")).toHaveText(/^Press .K to find anything\.$/);
+  await expect(win(page, "About Shlok").locator(".hint")).toHaveText(/^Press (⌘|Ctrl )K to find anything\.$/);
 
   await page.locator(".dock [aria-label^=Files]").click();
   const files = win(page, "Files");
