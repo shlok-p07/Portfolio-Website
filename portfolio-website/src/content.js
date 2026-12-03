@@ -74,9 +74,9 @@ const PROJECTS_RAW = [
     github: "https://github.com/shlok-p07/Reinforcement-Learning---Derivative-Hedging",
   },
   {
-    title: "NU Dining",
+    title: "NURateOn",
     logo: nudiningLogo,
-    mark: "NUD",
+    mark: "NUR",
     org: "NU Oasis",
     start: "2025-09",
     end: null,
