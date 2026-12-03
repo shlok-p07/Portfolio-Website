@@ -30,7 +30,7 @@ Windows drag, resize, minimise, maximise and snap to screen edges. Right-click t
 
 ## Tests
 
-`portfolio-website/tests/` holds Playwright tests for both front ends. They cover window management, focus, every app, Spotlight, snapping, wallpapers, the phone layout, and the repository and demo links on both sites. CI runs them in Chromium, Firefox and WebKit, after linting, against the production build.
+`portfolio-website/tests/` holds Playwright tests for both front ends. They cover window management, keyboard shortcuts, focus, every app, Spotlight, snapping, wallpapers, the phone layout, the repository and demo links on both sites, lines that end on a lone word, and an axe-core audit for WCAG 2.2 A and AA on both front ends (desktop and phone, with every app window open). CI runs them in Chromium, Firefox and WebKit, after linting, against the production build.
 
 ```sh
 cd portfolio-website
