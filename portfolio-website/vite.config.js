@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {
-      input: { main: page('index.html'), nuhire: page('nuhire/index.html') },
+      input: { main: page('index.html') },
     },
   },
   resolve: {

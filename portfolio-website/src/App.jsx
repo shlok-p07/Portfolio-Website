@@ -41,9 +41,8 @@ const EXPERIENCE_ITEMS = EXPERIENCE.map((j) => ({
   mark: j.mark,
   repo: j.github,
   links: [
-    j.caseStudy && { label: "Read the case study", href: j.caseStudy, primary: true },
     j.demo && { label: "Live site", href: j.demo },
-    j.github && { label: "Source code", href: j.github, primary: !j.caseStudy },
+    j.github && { label: "Source code", href: j.github, primary: true },
   ].filter(Boolean),
 }));
 

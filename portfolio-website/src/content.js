@@ -125,7 +125,6 @@ const EXPERIENCE_RAW = [
     logo: nuhireLogo,
     mark: "NH",
     github: "https://github.com/Oasis-NEU/NUHire",
-    caseStudy: "/nuhire/",
     start: "2026-09",
     end: null,
     context: "built for Khoury College of Computer Sciences",

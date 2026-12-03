@@ -437,33 +437,3 @@
     display: none;
   }
 }
-
-/* Case study body text: the reading measure, rhythm and inline code. */
-@layer components {
-  .prose-case {
-    font-size: 1.0625rem;
-    line-height: 1.7;
-    color: color-mix(in oklab, var(--ink) 88%, transparent);
-  }
-  .prose-case > p,
-  .prose-case > ul {
-    margin: 0 0 1.1em;
-  }
-  .prose-case > ul {
-    padding-left: 1.25em;
-    list-style: square;
-  }
-  .prose-case li {
-    margin-top: 0.4em;
-  }
-  .prose-case li::marker {
-    color: var(--brand);
-  }
-  .prose-case :not(pre) > code {
-    font-family: var(--font-mono);
-    font-size: 0.875em;
-    padding: 0.05em 0.35em;
-    border: 1px solid color-mix(in oklab, var(--ink) 25%, transparent);
-    background: var(--haze);
-  }
-}
