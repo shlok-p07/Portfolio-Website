@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { PROJECTS, EXPERIENCE, RESEARCH, TOOLKIT, PROFILE, CONTACT } from "./content";
+import { PROJECTS, EXPERIENCE, EXPERIENCE_ALSO, RESEARCH, TOOLKIT, PROFILE, CONTACT } from "./content";
 import Contours from "./components/Contours";
 import About from "./components/About";
 import SiteHeader from "./components/SiteHeader";
@@ -8,13 +8,14 @@ import ToolPill from "./components/ToolPill";
 import Details from "./components/Details";
 import Explorer from "./components/Explorer";
 
+// Proof first: the work, then the person, then the reference lists.
 const NAV = [
+  ["work", "Projects"],
+  ["experience", "Experience"],
+  ["research", "Research"],
   ["about", "About me"],
   ["education", "Education"],
   ["toolkit", "Toolkit"],
-  ["experience", "Experience"],
-  ["work", "Projects"],
-  ["research", "Research"],
   ["contact", "Contact"],
 ];
 
@@ -319,7 +320,7 @@ function App() {
   return (
     <>
       <a
-        href="#about"
+        href="#main"
         className="sr-only z-50 bg-cta px-4 py-2 font-bold text-on-cta focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to content
@@ -327,7 +328,7 @@ function App() {
 
       <SiteHeader name={PROFILE.name} nav={NAV} resume={RESUME} />
 
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <section className="relative overflow-hidden border-b-2 border-ink bg-paper text-ink">
           <Contours className="absolute inset-0 size-full" />
           <Wrap className="pointer-events-none relative grid items-center gap-14 py-16 sm:py-20 md:grid-cols-[minmax(0,1fr)_15rem] md:gap-10 lg:min-h-[calc(100svh-4.25rem)] lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-14">
@@ -377,15 +378,86 @@ function App() {
           </Wrap>
         </section>
 
-        <Section
-          id="about"
-          title="About me"
-          tone="bg-haze"
-        >
+
+
+
+
+
+
+        <Section id="work" tone="bg-haze" title="Projects">
+          <Explorer
+            id="proj"
+            label="Project type"
+            groups={[["all", "Projects", "Projects"]]}
+            items={PROJECT_ITEMS}
+            pointsLabel="Technical details"
+          />
+        </Section>
+
+        <Section id="experience" title="Experience">
+          <Explorer
+            id="exp"
+            label="Experience type"
+            groups={[
+              ["professional", "Professional experience", "Professional"],
+              ["student", "Student organizations", "Student orgs"],
+            ]}
+            items={EXPERIENCE_ITEMS}
+            pointsLabel="Contributions"
+          />
+          <div className="mt-10 border-t-2 border-ink pt-6">
+            <h3 className="m-0 font-mono text-[0.75rem] font-bold text-ink/65">Also</h3>
+            <ul className="m-0 mt-3 max-w-[68ch] list-none p-0">
+              {EXPERIENCE_ALSO.map((t) => (
+                <li key={t} className="mt-2 flex gap-3 first:mt-0 text-[0.9375rem] text-ink/85">
+                  <span aria-hidden="true" className="mt-[0.6em] size-1.5 shrink-0 bg-brand" />
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Section>
+
+        <Section id="research" tone="bg-haze" title="Research">
+          <div className="flex flex-col gap-8">
+            {RESEARCH.map((r, i) => (
+              <article
+                key={r.title}
+                data-reveal
+                style={{ "--i": i }}
+                className="grid border-2 border-ink bg-paper shadow-hard lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]"
+              >
+                <div className="flex items-center border-b-2 border-ink bg-haze p-6 sm:p-8 lg:border-r-2 lg:border-b-0">
+                  <ResearchVisual kind={r.visual} />
+                </div>
+                <div className="flex flex-col p-6 sm:p-8">
+                  {r.venue && <p className="m-0 mb-3 font-mono text-[0.75rem] text-ink/60">{r.venue}</p>}
+                  <h3 className="m-0 font-display text-[1.5rem] leading-[1.15] font-semibold">{r.title}</h3>
+                  <p className="m-0 mt-2 text-[0.9375rem] text-ink/65">
+                    {r.group}. Advised by {r.advisor}.
+                  </p>
+                  <div className="mt-auto pt-6">
+                    <Details title={r.title} meta="Research">
+                      <Panel
+                        org={r.group}
+                        venue={r.venue}
+                        overview={r.summary}
+                        highlights={r.work}
+                        tools={list(r.stack)}
+                      />
+                    </Details>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </Section>
+
+        <Section id="about" title="About me">
           <About />
         </Section>
 
-        <Section id="education" title="Education">
+        <Section id="education" tone="bg-haze" title="Education">
           <article className="grid grid-cols-2 gap-4 border-2 border-ink bg-paper p-6 shadow-hard sm:gap-6 sm:p-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,0.75fr)_minmax(0,0.75fr)] lg:items-center">
             <div className="col-span-2 lg:col-span-1">
               <h3 className="m-0 font-display text-[1.25rem] leading-[1.25] font-semibold">{PROFILE.degree}</h3>
@@ -418,7 +490,7 @@ function App() {
           </article>
         </Section>
 
-        <Section id="toolkit" title="Toolkit" tone="bg-haze">
+        <Section id="toolkit" title="Toolkit">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {TOOLKIT.map((g, i) => (
               <section key={g.label} data-reveal style={{ "--i": i }} className="border-2 border-ink bg-paper p-4" aria-label={g.label}>
@@ -429,64 +501,6 @@ function App() {
                   ))}
                 </ul>
               </section>
-            ))}
-          </div>
-        </Section>
-
-        <Section id="experience" title="Experience">
-          <Explorer
-            id="exp"
-            label="Experience type"
-            groups={[
-              ["professional", "Professional experience", "Professional"],
-              ["student", "Student organizations", "Student orgs"],
-            ]}
-            items={EXPERIENCE_ITEMS}
-            pointsLabel="Contributions"
-          />
-        </Section>
-
-        <Section id="work" title="Projects" tone="bg-haze">
-          <Explorer
-            id="proj"
-            label="Project type"
-            groups={[["all", "Projects", "Projects"]]}
-            items={PROJECT_ITEMS}
-            pointsLabel="Technical details"
-          />
-        </Section>
-
-        <Section id="research" title="Research">
-          <div className="flex flex-col gap-8">
-            {RESEARCH.map((r, i) => (
-              <article
-                key={r.title}
-                data-reveal
-                style={{ "--i": i }}
-                className="grid border-2 border-ink bg-paper shadow-hard lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]"
-              >
-                <div className="flex items-center border-b-2 border-ink bg-haze p-6 sm:p-8 lg:border-r-2 lg:border-b-0">
-                  <ResearchVisual kind={r.visual} />
-                </div>
-                <div className="flex flex-col p-6 sm:p-8">
-                  {r.venue && <p className="m-0 mb-3 font-mono text-[0.75rem] text-ink/60">{r.venue}</p>}
-                  <h3 className="m-0 font-display text-[1.5rem] leading-[1.15] font-semibold">{r.title}</h3>
-                  <p className="m-0 mt-2 text-[0.9375rem] text-ink/65">
-                    {r.group}. Advised by {r.advisor}.
-                  </p>
-                  <div className="mt-auto pt-6">
-                    <Details title={r.title} meta="Research">
-                      <Panel
-                        org={r.group}
-                        venue={r.venue}
-                        overview={r.summary}
-                        highlights={r.work}
-                        tools={list(r.stack)}
-                      />
-                    </Details>
-                  </div>
-                </div>
-              </article>
             ))}
           </div>
         </Section>
