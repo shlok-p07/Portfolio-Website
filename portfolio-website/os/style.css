@@ -99,10 +99,9 @@ kbd { font: 500 0.9em var(--mono); padding: 1px 6px; border-radius: 5px; backgro
 .title-name .app-img { border-radius: 4px; }
 .spot-ic.is-app { background: none; overflow: hidden; }
 .spot-ic.is-app .app-img { border-radius: 8px; }
-.built { display: inline-block; white-space: nowrap; }
-.built + .built::before { content: "·"; margin: 0 8px; color: var(--muted); }
-.inline { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--hot); text-underline-offset: 3px; }
-.inline:hover { color: var(--hot); }
+/* no line ends on a lone word: short blocks are balanced, running text is wrapped "pretty" */
+h1, h2, h3, h4, legend, figcaption, .stack { text-wrap: balance; }
+p, li, dd, blockquote { text-wrap: pretty; }
 .list a { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px; border-radius: 10px; text-align: left; text-decoration: none; }
 .list a:hover, .list a:focus-visible { background: var(--raise); }
 .list .li-icon:has(svg) { background: var(--raise); color: var(--ink); }

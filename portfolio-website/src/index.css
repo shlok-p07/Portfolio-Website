@@ -72,8 +72,8 @@
 }
 
 @layer base {
-  /* Headings wrap to even lines; paragraphs avoid a lone last word. */
-  h1, h2, h3, h4 {
+  /* Headings and captions wrap to even lines; paragraphs avoid a lone last word. */
+  h1, h2, h3, h4, figcaption, dt, dd {
     text-wrap: balance;
   }
   p, li {

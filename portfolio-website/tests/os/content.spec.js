@@ -51,10 +51,38 @@ test("RL hedging links its public Streamlit dashboard; Rainfall offers its code 
   await expect(win(page, "Files").locator(".detail a", { hasText: "Code on request" })).toHaveAttribute("href", /subject=Rainfall%20Learning%20code/);
 });
 
-test("About's Built row opens the live apps", async ({ page }) => {
+// text blocks whose last line holds a single word (a widow), as "…last words"
+const widows = (page, root) => page.locator(root).evaluate((box) => {
+  const out = [];
+  for (const el of box.querySelectorAll("p, li, dd, dt, h1, h2, h3, figcaption")) {
+    const words = [];
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walk.nextNode()); ) for (const m of n.data.matchAll(/\S+/g)) {
+      const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+      const b = r.getClientRects()[0]; if (b?.width) words.push({ w: m[0], top: Math.round(b.top) });
+    }
+    const tops = [...new Set(words.map((x) => x.top))];
+    if (words.length > 2 && tops.length > 1 && words.filter((x) => Math.abs(x.top - tops.at(-1)) < 4).length === 1) out.push(`…${words.slice(-3).map((x) => x.w).join(" ")}`);
+  }
+  return out;
+});
+
+test("About lists every language, and no line in About or Files ends on a lone word", async ({ page }) => {
   await boot(page);
-  await win(page, "About Shlok").getByRole("button", { name: "PhishAware" }).click();
-  await expect(page.locator(".active-app")).toHaveText("PhishAware");
+  const about = win(page, "About Shlok");
+  await expect(about.locator(".spec dt", { hasText: "Built" })).toHaveCount(0);
+  await expect(about.locator(".spec div", { hasText: "Languages" }).locator("dd")).toHaveText("Python, TypeScript, JavaScript, Java, SQL, C++, HTML/CSS");
+  expect(await widows(page, '.win[aria-label="About Shlok"]')).toEqual([]);
+  await page.locator(".dock [aria-label^=Files]").click();
+  const files = win(page, "Files");
+  for (const folder of ["Projects", "Experience", "Research"]) {
+    await files.locator(".side button", { hasText: folder }).click();
+    for (let i = 0, n = await files.locator(".list button").count(); i < n; i++) {
+      await files.locator(".list button").nth(i).click();
+      expect(await widows(page, '.win[aria-label="Files"]'), `${folder} #${i + 1}`).toEqual([]);
+      await files.locator(".back").click();
+    }
+  }
 });
 
 test("apps wear real icons, and Photos shows the current wallpaper", async ({ page }) => {
