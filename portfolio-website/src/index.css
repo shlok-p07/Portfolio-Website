@@ -79,6 +79,11 @@
   p, li {
     text-wrap: pretty;
   }
+  @supports not (text-wrap: pretty) {
+    p, li {
+      text-wrap: balance;
+    }
+  }
 
   html {
     background: var(--color-paper);

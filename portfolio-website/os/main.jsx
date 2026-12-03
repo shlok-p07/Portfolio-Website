@@ -1,6 +1,6 @@
 import { StrictMode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { APPS, AppIcon, Glyph, WALLS, WALL_LIST, DEFAULT_WALL, SIMPLE, MOD } from "./apps.jsx";
+import { APPS, AppIcon, Glyph, WALLS, WALL_LIST, DEFAULT_WALL, SIMPLE, MOD, SHORTCUTS, keyFor } from "./apps.jsx";
 import { Spotlight } from "./spotlight.jsx";
 import "./style.css";
 
@@ -72,6 +72,7 @@ function MenuBar({ active, open, restart, search }) {
           <ul className="drop">
             {item("About Shlok", () => open("about"))}
             {item(<>Search <kbd>{MOD}K</kbd></>, search)}
+            {item(<>Keyboard shortcuts <kbd>?</kbd></>, () => open("keys"))}
             {item("Simple version", () => location.assign(SIMPLE))}
             {item("Restart", restart)}
           </ul>
@@ -148,13 +149,13 @@ function Win({ w, app, focus, close, minimize, update, onZone, wallpaper, childr
       <div className="title" onPointerDown={(e) => drag(e, "move")} onDoubleClick={() => update({ max: !w.max })}>
         <span className="title-name"><AppIcon id={app.id} size={16} wallpaper={wallpaper} />{app.title}</span>
         <span className="ctl" onPointerDown={(e) => e.stopPropagation()}>
-          <button onClick={minimize} aria-label={`Minimize ${app.title}`}><svg viewBox="0 0 12 12"><path d="M2.5 6h7" /></svg></button>
-          <button onClick={() => update({ max: !w.max })} aria-label={w.max ? `Restore ${app.title}` : `Maximize ${app.title}`}><svg viewBox="0 0 12 12"><path d="M2.5 2.5h7v7h-7z" /></svg></button>
-          <button className="x" onClick={close} aria-label={`Close ${app.title}`}><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" /></svg></button>
+          <button onClick={minimize} aria-label={`Minimize ${app.title}`} title={`Minimise (${keyFor("min").show})`} aria-keyshortcuts={keyFor("min").aria}><svg viewBox="0 0 12 12"><path d="M2.5 6h7" /></svg></button>
+          <button onClick={() => update({ max: !w.max })} aria-label={w.max ? `Restore ${app.title}` : `Maximize ${app.title}`} title={w.max ? `Restore (${keyFor("restore").show})` : `Fill the screen (${keyFor("max").show})`} aria-keyshortcuts={keyFor(w.max ? "restore" : "max").aria}><svg viewBox="0 0 12 12"><path d="M2.5 2.5h7v7h-7z" /></svg></button>
+          <button className="x" onClick={close} aria-label={`Close ${app.title}`} title={`Close (${keyFor("close").show})`} aria-keyshortcuts={keyFor("close").aria}><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" /></svg></button>
         </span>
       </div>
       <div className="content">{children}</div>
-      {!w.max && <span className="grip" onPointerDown={(e) => drag(e, "size")} aria-hidden="true" />}
+      {!w.max && <span className="grip" title="Drag to resize" onPointerDown={(e) => drag(e, "size")} aria-hidden="true" />}
     </section>
   );
 }
@@ -223,6 +224,42 @@ function Desktop({ wallpaper, setWallpaper, restart }) {
     return () => removeEventListener("resize", fit);
   }, []);
   const focus = (id) => { if (top?.id !== id) { z.current += 1; set(id, { z: z.current }); } };
+  // a window shortcut, applied to the front window (or the front one that isn't `skip`)
+  const act = useCallback((kind, skip) => {
+    dispatchEvent(new CustomEvent("os-shortcut", { detail: kind }));
+    setWins((ws) => {
+      const shown = ws.filter((w) => !w.min && !w.going && w.id !== skip).sort((a, b) => b.z - a.z);
+      const t = shown[0];
+      if (!t) return ws;
+      if (kind === "close") return ws.filter((w) => w.id !== t.id);
+      if (kind === "next") {
+        if (shown.length < 2 && !skip) return ws;
+        z.current += 1;
+        const back = shown[shown.length - 1];
+        return ws.map((w) => (w.id === back.id ? { ...w, z: z.current } : w));
+      }
+      const r = t.restore ?? { w: t.w, h: t.h };
+      const patch = kind === "min" ? (calm() ? { min: true } : { going: true })
+        : kind === "max" ? { max: true }
+        : kind === "restore" ? (t.max ? { max: false } : t.snap ? { ...r, snap: null, x: Math.round((innerWidth - r.w) / 2), y: Math.max(BAR + 12, Math.round((innerHeight - DOCK_H - r.h) / 2)) } : {})
+        : { ...snapRect(kind), snap: kind, max: false, restore: r };
+      return ws.map((w) => (w.id === t.id ? { ...w, ...patch } : w));
+    });
+  }, []);
+  useEffect(() => {
+    const k = (e) => {
+      const typing = e.target.closest?.("input, textarea, [contenteditable]");
+      if (e.key === "?" && !typing && !e.metaKey && !e.ctrlKey) { e.preventDefault(); return open("keys"); }
+      if (!e.altKey || e.metaKey || e.ctrlKey) return;
+      const s = SHORTCUTS.find((x) => x.code === e.code);
+      // in a text field, Option/Alt + arrows still move the caret by word
+      if (!s || (typing && e.code.startsWith("Arrow"))) return;
+      e.preventDefault();
+      act(s.act);
+    };
+    addEventListener("keydown", k);
+    return () => removeEventListener("keydown", k);
+  }, [act, open]);
   // right-click on the bare desktop (not on a window, the dock or the bar)
   const onCtx = (e) => {
     if (e.target.closest(".win, .dock, .bar, .ctx, .spot-scrim")) return;
@@ -241,7 +278,8 @@ function Desktop({ wallpaper, setWallpaper, restart }) {
         return (
           <Win key={w.id} w={{ ...w, top: top?.id === w.id, snapped: !!w.snap }} app={{ ...a, id: w.id }} wallpaper={wallpaper} focus={() => focus(w.id)} update={(p) => set(w.id, p)} onZone={setZone}
             close={() => setWins((ws) => ws.filter((x) => x.id !== w.id))} minimize={() => set(w.id, calm() ? { min: true } : { going: true })}>
-            <C key={JSON.stringify(w.props ?? null)} {...w.props} open={open} setWallpaper={setWallpaper} wallpaper={wallpaper} />
+            <C key={JSON.stringify(w.props ?? null)} {...w.props} open={open} setWallpaper={setWallpaper} wallpaper={wallpaper} act={act}
+              behind={w.id === "keys" ? APPS[wins.filter((x) => !x.min && !x.going && x.id !== "keys").sort((a, b) => b.z - a.z)[0]?.id]?.title : undefined} />
           </Win>
         );
       })}
@@ -282,6 +320,7 @@ function DeskMenu({ at, close, open, search, wallpaper, setWallpaper }) {
   return (
     <div ref={ref} className="ctx" role="menu" aria-label="Desktop" style={{ left: at.x, top: at.y }}>
       <button role="menuitem" onClick={act(search)}>Search<kbd>{MOD}K</kbd></button>
+      <button role="menuitem" onClick={act(() => open("keys"))}>Keyboard shortcuts<kbd>?</kbd></button>
       <button role="menuitem" onClick={act(() => open("terminal"))}>Open Terminal</button>
       <button role="menuitem" onClick={act(() => open("about"))}>About Shlok</button>
       <button role="menuitem" onClick={act(() => location.assign(SIMPLE))}>Simple version</button>
@@ -312,7 +351,6 @@ function Phone({ wallpaper, setWallpaper }) {
       {!A ? (
         <main className="home">
           <h1>Shlok Patel</h1>
-          <p>Software engineer.</p>
           <button className="p-search" onClick={() => setSpot(true)}><Glyph id="search" size={17} />Search projects, roles, or an S&amp;P 500 level</button>
           <ul className="grid">
             {[...DOCK, "resume"].map((id) => (
