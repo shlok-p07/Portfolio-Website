@@ -1,0 +1,352 @@
+import { StrictMode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { APPS, AppIcon, Glyph, WALLS, WALL_LIST, DEFAULT_WALL, SIMPLE, MOD } from "./apps.jsx";
+import { Spotlight } from "./spotlight.jsx";
+import "./style.css";
+
+const DOCK = ["about", "forecast", "phish", "dining", "files", "terminal", "photos"];
+const BAR = 30, DOCK_H = 84, EDGE = 8;
+/* where a window lands when it is dropped on a screen edge */
+const snapRect = (zone) => {
+  const h = innerHeight - BAR - DOCK_H - 16, half = (innerWidth - 24) / 2;
+  return zone === "left" ? { x: 8, y: BAR + 8, w: half, h } : zone === "right" ? { x: 16 + half, y: BAR + 8, w: half, h } : { x: 8, y: BAR + 8, w: innerWidth - 16, h };
+};
+/* one hook for Cmd/Ctrl+K, on desktop and phone */
+const useSpotKey = (toggle) => useEffect(() => {
+  const k = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); toggle(); } };
+  addEventListener("keydown", k);
+  return () => removeEventListener("keydown", k);
+}, [toggle]);
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const usePhone = () => {
+  const q = "(max-width: 760px)";
+  const [m, setM] = useState(() => matchMedia(q).matches);
+  useEffect(() => { const mq = matchMedia(q); const on = () => setM(mq.matches); mq.addEventListener("change", on); return () => mq.removeEventListener("change", on); }, []);
+  return m;
+};
+
+/* ---------- boot ---------- */
+/* phones get a portrait crop of the same wallpaper, at the same pixel density */
+const phoneWall = (w) => w.replace("/wall/", "/wall/phone/");
+/* the boot screen lasts until the wallpaper is decoded: at least 0.6 s so it does not flash, at most 1.5 s */
+function Boot({ done, wall }) {
+  useEffect(() => {
+    if (calm()) { const t = setTimeout(done, 0); return () => clearTimeout(t); }
+    let over = false;
+    const finish = () => { if (!over) { over = true; done(); } };
+    const img = new Image();
+    img.src = wall;
+    Promise.all([new Promise((r) => setTimeout(r, 600)), img.decode().catch(() => {})]).then(finish);
+    const cap = setTimeout(finish, 1500);
+    return () => { over = true; clearTimeout(cap); };
+  }, [done, wall]);
+  return (
+    <button className="boot" onClick={done} aria-label="Skip start-up">
+      <span className="boot-mark">ShlokOS</span>
+      <span className="boot-bar"><span /></span>
+    </button>
+  );
+}
+
+/* ---------- menu bar ---------- */
+function Clock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const id = setInterval(() => setNow(new Date()), 15000); return () => clearInterval(id); }, []);
+  return <span>{now.toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" })} Boston</span>;
+}
+function MenuBar({ active, open, restart, search }) {
+  const [menu, setMenu] = useState(false);
+  useEffect(() => {
+    if (!menu) return;
+    const off = (e) => { if (!e.target.closest(".os-menu")) setMenu(false); };
+    const esc = (e) => e.key === "Escape" && setMenu(false);
+    addEventListener("pointerdown", off); addEventListener("keydown", esc);
+    return () => { removeEventListener("pointerdown", off); removeEventListener("keydown", esc); };
+  }, [menu]);
+  const item = (label, fn) => <li><button onClick={() => { setMenu(false); fn(); }}>{label}</button></li>;
+  return (
+    <header className="bar">
+      <div className="os-menu">
+        <button className="logo" aria-expanded={menu} aria-haspopup="true" onClick={() => setMenu(!menu)}>ShlokOS</button>
+        {menu && (
+          <ul className="drop">
+            {item("About Shlok", () => open("about"))}
+            {item(<>Search <kbd>{MOD}K</kbd></>, search)}
+            {item("Simple version", () => location.assign(SIMPLE))}
+            {item("Restart", restart)}
+          </ul>
+        )}
+      </div>
+      <b className="active-app">{active ? APPS[active].title : "Desktop"}</b>
+      <span className="bar-right">
+        <a className="bar-pill" href={SIMPLE}>Simple version</a>
+        <button className="bar-search" onClick={search} aria-label={`Search (${MOD}K)`}><Glyph id="search" size={15} /></button>
+        <Clock />
+      </span>
+    </header>
+  );
+}
+
+/* ---------- windows ---------- */
+function Win({ w, app, focus, close, minimize, update, onZone, wallpaper, children }) {
+  const ref = useRef(null);
+  const latest = useRef(focus);
+  useLayoutEffect(() => { latest.current = focus; });
+  useEffect(() => {
+    const el = ref.current;
+    // leave focus where an app's own autoFocus put it (the terminal prompt)
+    if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
+    // native, in the capture phase: apps that redraw their own DOM on pointerdown
+    // (the forecaster) detach the target before React could see the event
+    const on = () => latest.current();
+    el.addEventListener("pointerdown", on, true);
+    return () => el.removeEventListener("pointerdown", on, true);
+  }, []);
+  // windows that hold a fixed page (About) take the height of their content, whatever the browser's font metrics
+  useLayoutEffect(() => {
+    if (!app.autoHeight) return;
+    const el = ref.current, body = el.querySelector(".content")?.firstElementChild;
+    if (!body) return;
+    const h = Math.min(body.offsetHeight + (el.offsetHeight - el.querySelector(".content").clientHeight), innerHeight - BAR - DOCK_H - 16);
+    if (Math.abs(h - w.h) > 1) update({ h, y: Math.max(BAR + 12, Math.round(w.y + (w.h - h) / 2)) });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const drag = (e, mode) => {
+    if (e.button !== 0 || w.max) return;
+    e.preventDefault();
+    const sx = e.clientX, sy = e.clientY, o = { ...w };
+    const el = e.currentTarget;
+    el.setPointerCapture(e.pointerId);
+    let zone = null, moved = false;
+    const mv = (ev) => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (mode === "size") return update({ w: Math.max(360, o.w + dx), h: Math.max(240, o.h + dy), snap: null });
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      if (!moved && o.snap) {
+        // pulling a snapped window off its edge gives it back its old size, under the pointer
+        const f = (sx - o.x) / o.w;
+        Object.assign(o, o.restore, { x: sx - f * o.restore.w, snap: null });
+      }
+      moved = true;
+      update({ x: Math.min(innerWidth - 80, Math.max(80 - o.w, o.x + dx)), y: Math.min(innerHeight - DOCK_H - 30, Math.max(BAR + 4, o.y + dy)), w: o.w, h: o.h, snap: null });
+      const z = ev.clientX <= EDGE ? "left" : ev.clientX >= innerWidth - EDGE ? "right" : ev.clientY <= BAR + 2 ? "max" : null;
+      if (z !== zone) { zone = z; onZone(z); }
+    };
+    const up = () => {
+      el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up);
+      if (zone === "max") update({ max: true });
+      else if (zone) update({ ...snapRect(zone), snap: zone, restore: { w: o.w, h: o.h } });
+      if (zone) onZone(null);
+    };
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up);
+  };
+  const style = w.max ? { left: 8, top: BAR + 8, width: innerWidth - 16, height: innerHeight - BAR - DOCK_H - 16, zIndex: w.z }
+    : { left: w.x, top: w.y, width: w.w, height: w.h, zIndex: w.z };
+  return (
+    <section ref={ref} className={`win ${w.top ? "is-top" : ""} ${w.going ? "is-going" : ""} ${w.snapped ? "is-snapped" : ""}`} style={style} role="dialog" aria-label={app.title}
+      tabIndex={-1} hidden={w.min} onAnimationEnd={(e) => { if (e.animationName === "to-dock") update({ min: true, going: false }); }}>
+      <div className="title" onPointerDown={(e) => drag(e, "move")} onDoubleClick={() => update({ max: !w.max })}>
+        <span className="title-name"><AppIcon id={app.id} size={16} wallpaper={wallpaper} />{app.title}</span>
+        <span className="ctl" onPointerDown={(e) => e.stopPropagation()}>
+          <button onClick={minimize} aria-label={`Minimize ${app.title}`}><svg viewBox="0 0 12 12"><path d="M2.5 6h7" /></svg></button>
+          <button onClick={() => update({ max: !w.max })} aria-label={w.max ? `Restore ${app.title}` : `Maximize ${app.title}`}><svg viewBox="0 0 12 12"><path d="M2.5 2.5h7v7h-7z" /></svg></button>
+          <button className="x" onClick={close} aria-label={`Close ${app.title}`}><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" /></svg></button>
+        </span>
+      </div>
+      <div className="content">{children}</div>
+      {!w.max && <span className="grip" onPointerDown={(e) => drag(e, "size")} aria-hidden="true" />}
+    </section>
+  );
+}
+
+/* ---------- the desktop ---------- */
+function Desktop({ wallpaper, setWallpaper, restart }) {
+  const [wins, setWins] = useState([]);
+  const [zone, setZone] = useState(null);
+  const [spot, setSpot] = useState(false);
+  const [ctx, setCtx] = useState(null);
+  const toggleSpot = useCallback(() => setSpot((v) => !v), []);
+  useSpotKey(toggleSpot);
+  const z = useRef(10);
+  const top = wins.filter((w) => !w.min && !w.going).sort((a, b) => b.z - a.z)[0];
+  const open = useCallback((id, { at, width, props } = {}) => {
+    setWins((ws) => {
+      const has = ws.find((w) => w.id === id);
+      z.current += 1;
+      if (has) return ws.map((w) => (w.id === id ? { ...w, min: false, going: false, z: z.current, ...(props && { props }) } : w));
+      const a = APPS[id], n = ws.length;
+      const W = Math.min(width || a.w, innerWidth - 40), H = Math.min(a.h, innerHeight - BAR - DOCK_H - 30);
+      const x = at ? at(W, H).x : Math.max(16, (innerWidth - W) / 2 + (n % 5) * 28 - 56);
+      const y = at ? at(W, H).y : Math.max(BAR + 12, (innerHeight - DOCK_H - H) / 2 + (n % 5) * 24 - 30);
+      return [...ws, { id, x, y, w: W, h: H, z: z.current, min: false, max: false, props }];
+    });
+  }, []);
+  // first screen: the forecaster already running, with About on top of it
+  useEffect(() => {
+    // launch with About alone, centred above the dock
+    open("about", { at: (W, H) => ({ x: Math.round((innerWidth - W) / 2), y: Math.max(BAR + 12, Math.round((innerHeight - DOCK_H - H + BAR) / 2)) }) });
+  }, [open]);
+  const set = (id, patch) => setWins((ws) => ws.map((w) => (w.id === id ? { ...w, ...patch } : w)));
+  // Clicks inside an embedded site never reach this page; the page losing focus to an iframe is the signal.
+  // This page sees no pointer events over a cross-origin frame, so the test is where the pointer was last seen
+  // here: a person clicking in had to cross the frame's edge (or pressed Tab). Then bring its window forward.
+  // Otherwise the embedded site grabbed focus on load, which would swallow every shortcut: take it back.
+  useEffect(() => {
+    let tabAt = 0, last = null, px = -1e4, py = -1e4;
+    const kd = (e) => { if (e.key === "Tab") tabAt = performance.now(); };
+    const pm = (e) => { px = e.clientX; py = e.clientY; };
+    const fin = (e) => { if (e.target.tagName !== "IFRAME") last = e.target; };
+    const blur = () => setTimeout(() => {
+      const f = document.activeElement;
+      const win = f?.tagName === "IFRAME" && f.closest(".win");
+      if (!win) return;
+      const r = f.getBoundingClientRect(), M = 120;
+      const near = px > r.left - M && px < r.right + M && py > r.top - M && py < r.bottom + M;
+      if (near || performance.now() - tabAt < 600) win.dispatchEvent(new PointerEvent("pointerdown"));
+      else (last?.isConnected ? last : win).focus({ preventScroll: true });
+    });
+    addEventListener("keydown", kd, true); addEventListener("pointermove", pm, true); addEventListener("focusin", fin); addEventListener("blur", blur);
+    return () => { removeEventListener("keydown", kd, true); removeEventListener("pointermove", pm, true); removeEventListener("focusin", fin); removeEventListener("blur", blur); };
+  }, []);
+  // keep every window reachable when the browser window shrinks
+  const [, setVp] = useState(0);
+  useEffect(() => {
+    const fit = () => {
+      setVp((v) => v + 1);
+      setWins((ws) => ws.map((w) => {
+        if (w.snap) return { ...w, ...snapRect(w.snap) };
+        const W = Math.min(w.w, innerWidth - 16), H = Math.min(w.h, innerHeight - BAR - DOCK_H - 16);
+        return { ...w, w: W, h: H, x: Math.min(Math.max(8, w.x), innerWidth - W - 8), y: Math.min(Math.max(BAR + 4, w.y), innerHeight - DOCK_H - H) };
+      }));
+    };
+    addEventListener("resize", fit);
+    return () => removeEventListener("resize", fit);
+  }, []);
+  const focus = (id) => { if (top?.id !== id) { z.current += 1; set(id, { z: z.current }); } };
+  // right-click on the bare desktop (not on a window, the dock or the bar)
+  const onCtx = (e) => {
+    if (e.target.closest(".win, .dock, .bar, .ctx, .spot-scrim")) return;
+    e.preventDefault();
+    setCtx({ x: Math.min(e.clientX, innerWidth - 250), y: Math.min(e.clientY, innerHeight - 330) });
+  };
+  return (
+    <div className="desk" style={{ "--wall": `url(${wallpaper})` }} onContextMenu={onCtx}>
+      <MenuBar active={top?.id} open={open} restart={restart} search={toggleSpot} />
+      <ul className="icons" aria-label="Desktop">
+        <li><button onClick={() => open("resume")}><span className="icon-tile"><Glyph id="resume" size={26} /></span><span className="icon-label">Resume.pdf</span></button></li>
+      </ul>
+      {zone && <div className="snap-ghost" style={(({ x, y, w, h }) => ({ left: x, top: y, width: w, height: h }))(snapRect(zone))} aria-hidden="true" />}
+      {wins.map((w) => {
+        const a = APPS[w.id], C = a.C;
+        return (
+          <Win key={w.id} w={{ ...w, top: top?.id === w.id, snapped: !!w.snap }} app={{ ...a, id: w.id }} wallpaper={wallpaper} focus={() => focus(w.id)} update={(p) => set(w.id, p)} onZone={setZone}
+            close={() => setWins((ws) => ws.filter((x) => x.id !== w.id))} minimize={() => set(w.id, calm() ? { min: true } : { going: true })}>
+            <C key={JSON.stringify(w.props ?? null)} {...w.props} open={open} setWallpaper={setWallpaper} wallpaper={wallpaper} />
+          </Win>
+        );
+      })}
+      <nav className="dock" aria-label="Apps">
+        {DOCK.map((id) => {
+          const running = wins.some((w) => w.id === id);
+          return (
+            <button key={id} onClick={() => open(id)} aria-label={`${APPS[id].title}${running ? ", open" : ""}`} className={running ? "is-running" : ""}>
+              <span className="icon-tile"><AppIcon id={id} size={52} wallpaper={wallpaper} /></span>
+              <span className="tip" aria-hidden="true">{APPS[id].title}</span>
+            </button>
+          );
+        })}
+      </nav>
+      {ctx && <DeskMenu at={ctx} close={() => setCtx(null)} open={open} search={() => setSpot(true)} wallpaper={wallpaper} setWallpaper={setWallpaper} />}
+      {spot && <Spotlight close={() => setSpot(false)} open={open} setWallpaper={setWallpaper} restart={restart} />}
+    </div>
+  );
+}
+
+/* ---------- right-click menu on the desktop ---------- */
+function DeskMenu({ at, close, open, search, wallpaper, setWallpaper }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    ref.current?.querySelector("button")?.focus();
+    const off = (e) => { if (!e.target.closest(".ctx")) close(); };
+    const key = (e) => {
+      if (e.key === "Escape") return close();
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      e.preventDefault();
+      const bs = [...ref.current.querySelectorAll("button")], i = bs.indexOf(document.activeElement);
+      bs[(i + (e.key === "ArrowDown" ? 1 : bs.length - 1)) % bs.length].focus();
+    };
+    addEventListener("pointerdown", off); addEventListener("keydown", key); addEventListener("blur", close);
+    return () => { removeEventListener("pointerdown", off); removeEventListener("keydown", key); removeEventListener("blur", close); };
+  }, [close]);
+  const act = (fn) => () => { close(); fn(); };
+  return (
+    <div ref={ref} className="ctx" role="menu" aria-label="Desktop" style={{ left: at.x, top: at.y }}>
+      <button role="menuitem" onClick={act(search)}>Search<kbd>{MOD}K</kbd></button>
+      <button role="menuitem" onClick={act(() => open("terminal"))}>Open Terminal</button>
+      <button role="menuitem" onClick={act(() => open("about"))}>About Shlok</button>
+      <button role="menuitem" onClick={act(() => location.assign(SIMPLE))}>Simple version</button>
+      <p className="ctx-h">Wallpaper</p>
+      <div className="ctx-walls">
+        {WALL_LIST.map((w) => (
+          <button key={w.wall} role="menuitemradio" aria-checked={wallpaper === w.wall} aria-label={w.caption} title={w.caption} onClick={act(() => setWallpaper(w.wall))}>
+            <img src={w.thumb} alt="" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- phone: a home screen, apps open full screen ---------- */
+function Phone({ wallpaper, setWallpaper }) {
+  const [app, setApp] = useState(null);
+  const [props, setProps] = useState(null);
+  const [spot, setSpot] = useState(false);
+  const toggleSpot = useCallback(() => setSpot((v) => !v), []);
+  useSpotKey(toggleSpot);
+  const open = useCallback((id, o) => { setApp(id); setProps(o?.props ?? null); }, []);
+  const A = app && APPS[app];
+  return (
+    <div className="phone" style={{ "--wall": `url(${phoneWall(wallpaper)})` }}>
+      <header className="p-bar"><Clock /></header>
+      {!A ? (
+        <main className="home">
+          <h1>Shlok Patel</h1>
+          <p>Software engineer who understands markets.</p>
+          <button className="p-search" onClick={() => setSpot(true)}><Glyph id="search" size={17} />Search projects, roles, or an S&amp;P 500 level</button>
+          <ul className="grid">
+            {[...DOCK, "resume"].map((id) => (
+              <li key={id}><button onClick={() => open(id)}><span className="icon-tile"><AppIcon id={id} size={60} wallpaper={wallpaper} /></span><span>{APPS[id].title.replace("About Shlok", "About")}</span></button></li>
+            ))}
+          </ul>
+          <a className="p-simple" href={SIMPLE}><span><b>Rather just read?</b>The simple one-page portfolio</span><span aria-hidden="true">›</span></a>
+        </main>
+      ) : (
+        <section className="sheet" role="dialog" aria-label={A.title}>
+          <div className="sheet-bar"><button className="back" onClick={() => setApp(null)}>‹ Home</button><b>{A.title}</b><span /></div>
+          <div className="content"><A.C key={JSON.stringify(props)} {...props} open={open} wallpaper={wallpaper} setWallpaper={(w) => { setWallpaper(w); setApp(null); }} /></div>
+        </section>
+      )}
+      {spot && <Spotlight close={() => setSpot(false)} open={open} setWallpaper={setWallpaper} />}
+    </div>
+  );
+}
+
+function OS() {
+  const [booted, setBooted] = useState(() => sessionStorage.getItem("shlokos-booted") === "1");
+  const [wallpaper, setWall] = useState(() => {
+    // every launch starts on the forest; a choice lasts only for this visit (and Restart is a new launch)
+    localStorage.removeItem("shlokos-wall"); // older builds kept the choice forever
+    const w = sessionStorage.getItem("shlokos-wall");
+    return Object.values(WALLS).includes(w) ? w : DEFAULT_WALL;
+  });
+  const [gen, setGen] = useState(0);
+  const phone = usePhone();
+  const done = useCallback(() => { sessionStorage.setItem("shlokos-booted", "1"); setBooted(true); }, []);
+  const setWallpaper = (w) => { sessionStorage.setItem("shlokos-wall", w); setWall(w); };
+  const restart = () => { sessionStorage.removeItem("shlokos-booted"); sessionStorage.removeItem("shlokos-wall"); setWall(DEFAULT_WALL); setBooted(false); setGen((g) => g + 1); };
+  if (!booted) return <Boot done={done} wall={phone ? phoneWall(wallpaper) : wallpaper} />;
+  return phone ? <Phone key={gen} wallpaper={wallpaper} setWallpaper={setWallpaper} /> : <Desktop key={gen} wallpaper={wallpaper} setWallpaper={setWallpaper} restart={restart} />;
+}
+
+createRoot(document.getElementById("root")).render(<StrictMode><OS /></StrictMode>);
