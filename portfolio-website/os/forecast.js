@@ -46,7 +46,7 @@ export const day = (dt, long) => dt.toLocaleDateString("en-US", { timeZone: "UTC
 export async function mountForecast(root, { level } = {}) {
   root.innerHTML = `
     <div class="fc-read" aria-live="polite"><p class="fc-prob">--</p><p class="fc-ask">Loading the latest run.</p><p class="fc-range"></p></div>
-    <svg class="fc-chart" role="img" tabindex="0"></svg>
+    <svg class="fc-chart" role="img" tabindex="0" aria-label="LevelEdge forecast chart, loading the latest run."></svg>
     <p class="fc-foot"></p>`;
   const svg = root.querySelector("svg");
   const [prob, askEl, range, foot] = ["fc-prob", "fc-ask", "fc-range", "fc-foot"].map((c) => root.querySelector("." + c));
