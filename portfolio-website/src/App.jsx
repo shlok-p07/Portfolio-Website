@@ -43,6 +43,7 @@ const EXPERIENCE_ITEMS = EXPERIENCE.map((j) => ({
   links: [
     j.demo && { label: "Live site", href: j.demo },
     j.github && { label: "Source code", href: j.github, primary: true },
+    j.codeOnRequest && { label: "Code on request", href: `${link("Email")}?subject=${encodeURIComponent(`${j.org} code`)}` },
   ].filter(Boolean),
 }));
 

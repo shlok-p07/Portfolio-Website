@@ -25,7 +25,7 @@ const PROJECTS_RAW = [
     start: "2026-07",
     end: "2026-11",
     period: "Jul — Nov 2026",
-    overview: "A phishing-awareness platform built for CS 4530 that writes role-specific attacks across six channels and grades each learner on the cues they miss. I led a three-person team, owned the AWS infrastructure and the machine learning, and took it to production. It is the basis of my first-authored WiCyS 2027 poster with Prof. Sarita Singh.",
+    overview: "A phishing-awareness platform built for CS 4530 that writes role-specific attacks across six channels and grades each learner on the cues they miss. I led a three-person team, owned the AWS infrastructure and the machine learning, and took it to production.",
     highlights: [
       "Ran the full stack in 631 MB of a 2 GB Graviton EC2 instance, provisioned in under three minutes, by defining it as one AWS CDK stack: Docker Compose with Caddy for TLS, secrets in SSM Parameter Store, the model in S3, access through Session Manager with no SSH, and no NAT gateway, which saves about $32 a month.",
       "Placed each new learner at a starting difficulty by predicting their awareness score within ±5 points 85% of the time on 20,000 held-out records (R² 0.94), with a histogram gradient-boosting model served over FastAPI.",
@@ -78,6 +78,7 @@ const PROJECTS_RAW = [
       "Let users train, evaluate and stress-test the agents without writing code by building a five-page Streamlit dashboard.",
     ],
     stack: "Python, PyTorch, Stable-Baselines3, Gymnasium, NumPy, pandas, SciPy, Streamlit",
+    demo: "https://reinforcementlearning-terminal.streamlit.app/",
     github: "https://github.com/shlok-p07/Reinforcement-Learning---Derivative-Hedging",
   },
   {
@@ -214,6 +215,8 @@ const EXPERIENCE_RAW = [
     group: "student",
     org: "Rainfall Learning",
     logo: rainfallLogo,
+    // the repository is private to the company, so the code is shown on request
+    codeOnRequest: true,
     mark: "RL",
     start: "2025-12",
     end: "2026-07",
@@ -289,7 +292,6 @@ const RESEARCH_RAW = [
   {
     title: "Fighting AI-Generated Phishing with AI-Generated Training: Adaptive, Role-Specific Simulation with Calibration Scoring",
     visual: "loop",
-    venue: "First author · WiCyS 2027",
     summary: "A study of adaptive, AI-generated phishing training built on the PhishAware platform, which directs practice toward each learner's weaknesses and identifies learners who are confidently incorrect.",
     role: "Undergraduate Researcher",
     group: "Northeastern University",
