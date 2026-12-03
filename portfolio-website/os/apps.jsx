@@ -46,16 +46,14 @@ export const Glyph = ({ id, size = 22 }) => (
 const Btn = ({ href, children, solid }) => <a className={`b ${solid ? "b-solid" : ""}`} href={href} target={href?.startsWith("http") ? "_blank" : undefined} rel="noopener">{children}{href?.startsWith("http") && <Ext />}</a>;
 
 /* ---------- About Shlok ---------- */
-function About({ open }) {
+function About() {
   const [copied, copy] = useCopy();
-  const app = (id, label, what) => <span className="built"><button className="inline" onClick={() => open(id)}>{label}</button> {what}</span>;
   const rows = [
-    ["Built", <>{app("forecast", "LevelEdge", "market forecasts")}{app("phish", "PhishAware", "phishing training")}{app("dining", "NURateOn", "dining-hall app")}</>],
     ["Degree", `B.S. Computer Science and Business Administration (FinTech), Northeastern, ${PROFILE.graduation}`],
     ["Next", "Software engineering co-op, Travelers, January to May 2027"],
     ["GPA", PROFILE.gpa],
     ["Honors", PROFILE.honors],
-    ["Languages", TOOLKIT[0].items.slice(0, 5).join(", ")],
+    ["Languages", TOOLKIT[0].items.join(", ")],
     ["Open to", "Summer 2027 internships"],
     ["Email", <><a href={MAIL.href}>{MAIL.value}</a> <button className="mini" onClick={copy}>{copied ? "Copied" : "Copy"}</button></>],
   ];
@@ -71,7 +69,7 @@ function About({ open }) {
           <Btn href={CONTACT[1].href}>LinkedIn</Btn>
           <Btn href={CONTACT[2].href}>GitHub</Btn>
         </p>
-        <p className="hint">Everything here runs. Press <kbd>{MOD}K</kbd> to find anything, right-click the desktop, or drag a window to a screen edge.</p>
+        <p className="hint">Everything here runs. Press <kbd>{MOD}K</kbd> to find anything, right‑click the desktop, or drag a window to a screen edge.</p>
       </div>
     </div>
   );
