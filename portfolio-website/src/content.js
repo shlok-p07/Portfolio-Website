@@ -91,7 +91,7 @@ const PROJECTS_RAW = [
     ],
     stack: "React, Vite, Tailwind CSS, Firebase, Firestore, Puppeteer, Vercel",
     demo: "https://nu-dining.vercel.app/",
-    github: "https://github.com/Oasis-NEU/f25-group-7",
+    github: "https://github.com/Oasis-NEU/NuRateOn",
   },
 ];
 
