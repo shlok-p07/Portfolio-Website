@@ -7,9 +7,9 @@ import { chromium } from "@playwright/test";
 const BASE = process.argv[2] || "http://127.0.0.1:4173";
 const RUNS = 3;
 const PAGES = [
-  { name: "simple site, phone", path: "/", viewport: { width: 390, height: 844 } },
-  { name: "ShlokOS, desktop", path: "/os/", viewport: { width: 1440, height: 900 }, ready: ".win" },
-  { name: "ShlokOS, phone", path: "/os/", viewport: { width: 390, height: 844 }, ready: ".home" },
+  { name: "simple site, phone", path: "/simple/", viewport: { width: 390, height: 844 } },
+  { name: "ShlokOS, desktop", path: "/", viewport: { width: 1440, height: 900 }, ready: ".win" },
+  { name: "ShlokOS, phone", path: "/", viewport: { width: 390, height: 844 }, ready: ".home" },
 ];
 const SLOW = { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (0.75 * 1024 * 1024) / 8 };
 

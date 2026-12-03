@@ -2,8 +2,8 @@
 
 Shlok Patel's portfolio, live at **[shlokpatel.tech](https://www.shlokpatel.tech)**. It has two front ends built from one content file:
 
-- **[The simple site](https://www.shlokpatel.tech/)** (`/`): one page, rendered to HTML at build time so it reads without JavaScript.
-- **[ShlokOS](https://www.shlokpatel.tech/os/)** (`/os/`): a small desktop operating system whose apps run the real work, for people who would rather try things than read about them.
+- **[ShlokOS](https://www.shlokpatel.tech/)** (`/`, the home page): a small desktop operating system whose apps run the real work.
+- **[The simple site](https://www.shlokpatel.tech/simple/)** (`/simple/`): one page, rendered to HTML at build time so it reads without JavaScript, for people who would rather read than poke around. ShlokOS links to it from the menu bar and the phone home screen.
 
 Both read `portfolio-website/src/content.js`, so a fact changes in one place.
 
@@ -37,6 +37,7 @@ cd portfolio-website
 npm ci
 npx playwright install chromium firefox webkit
 npx playwright test          # builds, serves with vite preview, runs every browser
+BASE_URL=https://www.shlokpatel.tech npx playwright test   # the same tests against production
 ```
 
 ## Performance
@@ -56,7 +57,7 @@ Layout shift is 0 on all three.
 ```sh
 cd portfolio-website
 npm install
-npm run dev        # http://localhost:5173/ and http://localhost:5173/os/
+npm run dev        # ShlokOS at http://localhost:5173/, the simple site at /simple/
 npm run build      # both pages, with the simple site prerendered
 ```
 
