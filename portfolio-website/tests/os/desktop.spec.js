@@ -156,7 +156,7 @@ test("desktop: windows, dock apps, terminal, forecaster, quiz, restart", async (
   check("windows stay on screen after resize", off.length === 0, off.join(","));
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(300);
   // restart from the system menu replays boot
-  await click(".logo"); await click(".drop li:last-child button"); await sleep(300);
+  await click(".logo"); await click(".drop li:last-child button"); // the boot can now end after 0.6 s, so look straight away
   check("restart shows boot", await ev("!!document.querySelector('.boot')"));
   await sleep(2200);
   check("restart returns to desktop with only About", await ev("document.querySelectorAll('.win').length") === 1);

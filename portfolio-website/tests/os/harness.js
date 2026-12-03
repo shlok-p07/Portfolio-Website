@@ -7,7 +7,15 @@ export function harness(page, testInfo) {
   const BASE = new URL("/os/", testInfo.project.use.baseURL).href;
   const origin = new URL(BASE).origin;
   const logs = [];
-  page.on("pageerror", (e) => logs.push(`exception: ${e.message}`));
+  // embedded sites (NURateOn, LevelEdge's dashboard) report their own errors through this page in WebKit;
+  // count only errors that come from this origin, or that name no other host
+  const here = new URL(origin).hostname;
+  const otherHost = (t) => (t.match(/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?=[/:?])/gi) || []).some((h) => h !== here);
+  page.on("pageerror", (e) => {
+    const t = `${e.message}\n${e.stack || ""}`;
+    if (!t.includes(origin) && otherHost(t)) return;
+    logs.push(`exception: ${e.message}`);
+  });
   page.on("console", (m) => { if (m.type() === "error" && (m.location().url || "").startsWith(origin)) logs.push(m.text().slice(0, 200)); });
   const held = new Set();
   const MOD = { 2: "Control", 4: "ControlOrMeta" };
