@@ -2,12 +2,9 @@ import nuhireLogo from "./assets/logos/nuhire.webp";
 import travelersLogo from "./assets/logos/travelers.webp";
 import bruinsLogo from "./assets/logos/bruins.webp";
 import northeasternLogo from "./assets/logos/northeastern.webp";
-import rutgersLogo from "./assets/logos/rutgers.webp";
 import sgaLogo from "./assets/logos/sga.webp";
 import oasisLogo from "./assets/logos/oasis.webp";
 import rainfallLogo from "./assets/logos/rainfall.webp";
-import acesLogo from "./assets/logos/aces.webp";
-import disruptLogo from "./assets/logos/disrupt.webp";
 import nudiningLogo from "./assets/logos/nudining.webp";
 import phishawareLogo from "./assets/logos/phishaware.svg";
 import leveledgeLogo from "./assets/logos/leveledge.svg";
@@ -74,7 +71,6 @@ const PROJECTS_RAW = [
       "Let users train, evaluate and stress-test the agents without writing code by building a five-page Streamlit dashboard.",
     ],
     stack: "Python, PyTorch, Stable-Baselines3, Gymnasium, NumPy, pandas, SciPy, Streamlit",
-    demo: "https://reinforcementlearning-terminal.streamlit.app/",
     github: "https://github.com/shlok-p07/Reinforcement-Learning---Derivative-Hedging",
   },
   {
@@ -95,7 +91,7 @@ const PROJECTS_RAW = [
     ],
     stack: "React, Vite, Tailwind CSS, Firebase, Firestore, Puppeteer, Vercel",
     demo: "https://nu-dining.vercel.app/",
-    github: "https://github.com/Oasis-NEU/f25-group-7?files=1",
+    github: "https://github.com/Oasis-NEU/f25-group-7",
   },
 ];
 
@@ -182,23 +178,6 @@ const EXPERIENCE_RAW = [
   },
 
   {
-    role: "Teaching Assistant",
-    group: "professional",
-    org: "Rutgers University",
-    logo: rutgersLogo,
-    mark: "RU",
-    start: "2024-06",
-    end: "2025-08",
-    stack: "Excel",
-    period: "Summers 2024 & 2025",
-    location: "New Brunswick, NJ",
-    overview: "Teaching assistant in Rutgers University's summer mathematics program for two consecutive summers, responsible for program logistics and student support.",
-    points: [
-      "Coordinated logistics for more than 100 program participants.",
-      "Supported a program-wide 10% improvement in math scores over six to eight weeks.",
-    ],
-  },
-  {
     role: "Lead Software Engineer",
     group: "student",
     org: "Student Government Association",
@@ -256,43 +235,6 @@ const EXPERIENCE_RAW = [
     points: [
       "Help teams break features into tasks, resolve technical blockers and review pull requests.",
       "Teams build with React, TypeScript, Node.js and Next.js.",
-    ],
-  },
-  {
-    role: "Quantitative Analyst",
-    group: "student",
-    org: "Disrupt: The FinTech Initiative",
-    logo: disruptLogo,
-    mark: "DISRUPT",
-    start: "2026-01",
-    end: "2026-05",
-    stack: "Python, pandas, NumPy",
-    context: "Northeastern University",
-    period: "Jan — May 2026",
-    location: "Boston, MA",
-    overview: "Quantitative analyst at Disrupt, Northeastern's FinTech initiative, translating research on statistical arbitrage, factor investing and market microstructure into trading signals and evaluating them through backtesting.",
-    points: [
-      "Built backtesting pipelines in Python with pandas and NumPy, evaluating signals across more than 10 million historical equity data points.",
-      "Developed pairs-trading, mean-reversion and momentum strategies, deployed on $50,000 of simulated capital.",
-    ],
-  },
-  {
-    role: "Peer Programmer",
-    group: "student",
-    org: "NU ACES",
-    logo: acesLogo,
-    mark: "ACES",
-    start: "2026-09",
-    end: null,
-    context: "Alliance of Civically Engaged Students",
-    stack: "Event Planning, Facilitation, Civic Engagement, Leadership",
-    period: "Sep 2026 — Present",
-    location: "Boston, MA",
-    overview: "Peer programmer on the NU ACES leadership team, organizing community-building, civic-engagement and service programming for first-year and upper-class students.",
-    points: [
-      "Plan, develop and facilitate events for program participants.",
-      "Shape social programming around the four pillars of service, civic learning, civic action and alliance building.",
-      "Support incoming students as they begin weekly service with Boston community partners.",
     ],
   },
 ];
@@ -360,7 +302,7 @@ const RESEARCH_RAW = [
 export const TOOLKIT = [
   {
     label: "Languages",
-    items: ["Python", "TypeScript", "JavaScript", "Java", "SQL", "C++", "HTML/CSS", "MATLAB"],
+    items: ["Python", "TypeScript", "JavaScript", "Java", "SQL", "HTML/CSS"],
   },
   {
     label: "Backend",
@@ -388,7 +330,7 @@ export const TOOLKIT = [
   },
   {
     label: "AI & workflow",
-    items: ["Claude Code", "GitHub Copilot", "Groq", "Gemini", "Linear", "Jira", "Figma"],
+    items: ["Claude Code", "GitHub Copilot", "Groq", "Gemini"],
   },
 ];
 
@@ -425,13 +367,37 @@ export const PROFILE = {
   certifications: "Bloomberg Market Concepts, Bloomberg Finance Fundamentals, Bloomberg Spreadsheet Analysis, AKUNA Options 101, CFI Financial Analysis and Modeling, AmplifyMe Finance Accelerator, Citi Markets Quantitative Analysis (MQA) Job Simulation (Forage), WSP Microsoft Excel",
 
   intro:
-    "I build full-stack software and cloud infrastructure, and do machine learning research on multimodal sensor data. I join Travelers as a software engineering co-op in January 2027.",
-  about: [
-    "Most of what I do is ordinary software engineering — building things end to end and trying to make them hold up once other people use them.",
-    "The rest is data work: building machine learning pipelines and then being careful about how they get measured — leakage-free splits, bootstrap tests for significance, known-answer tests behind the signal processing, and reporting a result even when it comes out negative.",
-    "Outside of coursework I volunteer around Boston, play chess, hike, and do graphic design in Illustrator and Photoshop.",
-  ],
+    "I build backend systems, cloud infrastructure and applied ML, and I measure each against a baseline, reporting the result even when the answer is no. I join Travelers as a software engineering co-op in January 2027.",
 };
+
+/* Three claims a reviewer can check in one click, shown under the intro. */
+export const PROOF = [
+  {
+    figure: "81 s → 26 ms",
+    text: "worst case after one hostile resume upload could freeze a live class",
+    source: "NU Hire, pull request #134",
+    href: "https://github.com/Oasis-NEU/NUHire/pull/134",
+  },
+  {
+    figure: "Brier 0.185 → 0.126",
+    text: "on 4,800 held-out forecasts, 7% better than a Gaussian random walk",
+    source: "LevelEdge, live track record",
+    href: "https://leveledge.vercel.app/",
+  },
+  {
+    figure: "10,800 episodes",
+    text: "showed reinforcement learning does not out-hedge delta hedging, and the write-up says so",
+    source: "Derivative hedging, repository",
+    href: "https://github.com/shlok-p07/Reinforcement-Learning---Derivative-Hedging",
+  },
+];
+
+/* Roles kept to one line each: real, but with nothing yet worth a panel. */
+export const EXPERIENCE_ALSO = [
+  "Quantitative analyst, Disrupt: The FinTech Initiative (Jan — May 2026), backtesting pairs-trading, mean-reversion and momentum signals in Python",
+  "Peer programmer, NU ACES (Sep 2026 — Present), running civic-engagement and service programming",
+  "Teaching assistant, Rutgers University summer mathematics program (Summers 2024 & 2025)",
+];
 
 export const CONTACT = [
   { label: "Email", value: "patel.s15@northeastern.edu", href: "mailto:patel.s15@northeastern.edu" },
