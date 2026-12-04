@@ -109,8 +109,9 @@ test("launch, Spotlight, snapping, right-click menu, simple version", async ({ p
   await drag(l.x + 200, l.y + 20, 1438, 400);
   l = await box("LevelEdge");
   check("dropping on the right edge snaps right", l.x === 724 && l.w === 708, JSON.stringify(l));
-  await send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 800, deviceScaleFactor: 1, mobile: false }); await sleep(400);
-  l = await box("LevelEdge");
+  await send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 800, deviceScaleFactor: 1, mobile: false });
+  // poll rather than sleep a fixed time: a slow WebKit on CI applied the resize after 400 ms
+  for (let i = 0; i < 30; i++) { await sleep(100); l = await box("LevelEdge"); if (l.x === 604 && l.w === 588 && l.h === 670) break; }
   check("a snapped window re-snaps when the browser resizes", l.x === 604 && l.w === 588 && l.h === 670, JSON.stringify(l));
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(400);
   await shot("t3-snap.png");

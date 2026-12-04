@@ -21,6 +21,20 @@ test.describe("desktop", () => {
     await expect(page.locator(".win[aria-label=Files]")).toHaveCount(1);
   });
 
+  test("Projects lists everything built, including work done inside a role, and each opens its entry", async ({ page }) => {
+    await boot(page);
+    await page.getByRole("button", { name: "Projects folder" }).click();
+    const files = page.locator(".win[aria-label=Files]");
+    const names = await files.locator(".list li b").allTextContents();
+    for (const n of ["LevelEdge", "PhishAware", "NURateOn", "RL option hedging", "NUHire", "SGA Website", "Rainfall collaborative IDE", "Bruins prospect placement", "Lab check-in"]) expect(names, n).toContain(n);
+    await files.locator(".list button", { hasText: "SGA Website" }).click();
+    await expect(files.locator(".detail h2")).toHaveText("Lead Software Engineer, Student Government Association");
+    // search lists such work once, under Experience, and finds it by the project's name
+    await page.locator(".bar-search").click();
+    await page.keyboard.type("nuhire");
+    await expect(page.locator(".spot li", { hasText: "Experience" })).toHaveCount(1);
+  });
+
   test("search finds a folder by its name, and lists what is in it", async ({ page }) => {
     await boot(page);
     await page.locator(".bar-search").click();
