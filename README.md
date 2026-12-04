@@ -18,7 +18,7 @@ Both read `portfolio-website/src/content.js`, so a fact changes in one place.
 | Terminal | `help`, `ls`, `cat leveledge`, `forecast`, `repos`, `open <app>`. |
 | Spotlight | `⌘K` or `Ctrl+K` searches everything. Typing a level such as `7000` gets LevelEdge's probability inline. |
 
-Windows drag, resize, minimise, maximise and snap to screen edges. Right-click the desktop to change the wallpaper (my photos).
+Windows drag, resize, minimise, maximise and snap to screen edges. Right-click the desktop to change the wallpaper (my photos). A sticky note in the top-right corner welcomes visitors, says what to try and links the simple site. It drags anywhere, sits under the windows, and stays closed for the visit once closed.
 
 ## Decisions worth knowing
 
@@ -30,7 +30,7 @@ Windows drag, resize, minimise, maximise and snap to screen edges. Right-click t
 
 ## Tests
 
-`portfolio-website/tests/` holds Playwright tests for both front ends. They cover window management, keyboard shortcuts, focus, every app, Spotlight, snapping, wallpapers, the phone layout, the repository and demo links on both sites, lines that end on a lone word, and an axe-core audit for WCAG 2.2 A and AA on both front ends (desktop and phone, with every app window open). CI runs them in Chromium, Firefox and WebKit, after linting, against the production build.
+`portfolio-website/tests/` holds Playwright tests for both front ends. They cover window management, keyboard shortcuts, focus, every app, Spotlight, snapping, wallpapers, the phone layout, the repository and demo links on both sites, the welcome note, lines that end on a lone word, and an axe-core audit for WCAG 2.2 A and AA on both front ends (desktop and phone, with every app window open). CI runs them in Chromium, Firefox and WebKit, after linting, against the production build.
 
 ```sh
 cd portfolio-website
@@ -42,15 +42,22 @@ BASE_URL=https://www.shlokpatel.tech npx playwright test   # the same tests agai
 
 ## Performance
 
-Measured with `node scripts/perf.mjs` against the production build in Chromium: the median of 3 cold loads, with Lighthouse's mobile throttling (150 ms round trip, 1.6 Mbps down, CPU slowed 4×). "Usable" means the first window or the home screen is on screen and accepting input.
+Measured with `node scripts/perf.mjs` against the production build in Chromium: the median of 5 cold loads, with Lighthouse's mobile throttling (150 ms round trip, 1.6 Mbps down, CPU slowed 4×). "Usable" means the first window or the home screen is on screen and accepting input. "Drawn" means it has also faded fully in and every image on the page has loaded.
 
-| Page | First paint | Largest paint | Usable | Transferred |
-| --- | --- | --- | --- | --- |
-| Simple site, phone | 776 ms | 1,768 ms | | 536 KB |
-| ShlokOS, desktop | 452 ms | 2,516 ms | 2,076 ms | 453 KB |
-| ShlokOS, phone | 456 ms | 1,928 ms | 2,042 ms | 323 KB |
+| Page | First paint | Largest paint | Usable | Drawn | Transferred |
+| --- | --- | --- | --- | --- | --- |
+| ShlokOS, desktop | 908 ms | see below | 2,288 ms | 2,793 ms | 269 KB |
+| ShlokOS, phone | 916 ms | 2,048 ms | 1,870 ms | 2,336 ms | 192 KB |
+| Simple site, phone | 776 ms | 1,768 ms | | | 536 KB |
 
-Layout shift is 0 on all three.
+On the same machine and settings, the build before these changes measured 2,509 ms usable, 3,511 ms drawn and 455 KB on the desktop, and 2,420 ms, 3,549 ms and 325 KB on a phone. Four changes got the desktop's first screen there:
+
+- **The headshot is fetched during the boot screen.** It is the largest image on the first screen, and the browser used to find it only once the About window rendered, then wait another half second for it. `index.html` now preloads a 450 px copy (15 KB, twice the size About shows it; the original is 41 KB).
+- **The Photos icon is a 2 KB crop, not the 110 KB photo.** It showed the current wallpaper by loading the full thumbnail for a 52 px tile.
+- **The boot screen no longer restarts its minimum.** It stays at least 0.6 s so it doesn't flash, but on a page load it has been on screen since first paint, so that time now counts. It ends about 0.1 s after the wallpaper decodes instead of 0.5 s after.
+- **The forest wallpaper is re-encoded:** 148 KB from 199 KB, with SSIM 0.990 against the old file. The boot screen waits for it, so its bytes set when the desktop appears.
+
+Chrome's largest-contentful-paint figure for the desktop is now the boot screen's wordmark, because it leaves out anything that fades in from transparent and the About window does. Read "Drawn" instead. The simple site's row is from an earlier run: it loads its fonts from Fontshare and Google Fonts, and on a throttled connection that sometimes never finishes. Layout shift is 0 on all three.
 
 ## Run it locally
 

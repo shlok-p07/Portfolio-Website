@@ -13,8 +13,11 @@ export const SIMPLE = "/simple/";
 export { PHOTOS };
 /* full-size exports of the originals (metadata stripped); the other photos are web-sized and would blur */
 export const WALLS = { "/life/forest.webp": "/wall/forest.webp", "/life/wing.webp": "/wall/wing.webp", "/life/boston-harbor.webp": "/wall/boston-harbor.webp", "/life/seattle.webp": "/wall/seattle.webp", "/life/rainier.webp": "/wall/rainier.webp" };
+/* 450 px: twice the size About shows it, 15 KB where the original is 41 KB; index.html preloads it */
+const FACE = "/os/headshot.webp";
 export const DEFAULT_WALL = "/wall/forest.webp";
-export const WALL_LIST = Object.entries(WALLS).map(([src, wall]) => ({ wall, thumb: src, caption: PHOTOS.find((p) => p.src === src).caption }));
+/* icon: a 128 px square crop for the Photos app icon (2 KB, where the thumbnail is 110 KB) */
+export const WALL_LIST = Object.entries(WALLS).map(([src, wall]) => ({ wall, thumb: src, icon: wall.replace("/wall/", "/wall/icon/"), caption: PHOTOS.find((p) => p.src === src).caption }));
 export const MOD = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl ";
 /* window shortcuts: Option on a Mac, Alt elsewhere (the browser keeps ⌘W and Ctrl+W for its tabs).
    Matched on the physical key, because Option turns letters into symbols on a Mac. */
@@ -73,7 +76,7 @@ function About() {
   ];
   return (
     <div className="about">
-      <img className="about-face" src="/headshot.webp" alt="Shlok Patel in a suit and tie" />
+      <img className="about-face" src={FACE} alt="Shlok Patel in a suit and tie" />
       <div className="about-main">
         <h1>Shlok Patel</h1>
         <dl className="spec">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -396,12 +399,12 @@ const Resume = () => (
 /* app icons: the real thing where there is one (my photo, each project's logo, the current wallpaper) */
 export function AppIcon({ id, size = 24, wallpaper }) {
   const a = APPS[id];
-  const src = id === "photos" ? WALL_LIST.find((w) => w.wall === wallpaper)?.thumb : a.icon;
+  const src = id === "photos" ? WALL_LIST.find((w) => w.wall === wallpaper)?.icon : a.icon;
   if (!src) return <Glyph id={a.glyph} size={size > 24 ? Math.round(size * 0.46) : size} />; // a line glyph on its tile, at the old size
   return <span className={`app-img ${a.fit === "contain" ? "is-contain" : ""}`} style={{ width: size, height: size }}><img src={src} alt="" /></span>;
 }
 export const APPS = {
-  about: { title: "About Shlok", icon: "/headshot.webp", glyph: "about", w: 760, h: 620, autoHeight: true, C: About },
+  about: { title: "About Shlok", icon: FACE, glyph: "about", w: 760, h: 620, autoHeight: true, C: About },
   forecast: { title: "LevelEdge", icon: P("LevelEdge").logo, glyph: "forecast", w: 920, h: 600, C: LevelEdge },
   phish: { title: "PhishAware", icon: P("PhishAware").logo, glyph: "phish", w: 640, h: 640, C: PhishAware },
   dining: { title: "NURateOn", icon: P("NURateOn").logo, fit: "contain", glyph: "dining", w: 900, h: 620, C: Dining },
