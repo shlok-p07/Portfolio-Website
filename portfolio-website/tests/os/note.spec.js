@@ -1,5 +1,5 @@
 // The welcome note: a sticky note in the desktop's top-right corner that greets a visitor, says what to do,
-// and links the simple site. It drags anywhere on screen, sits under the windows, and closes for the visit.
+// and links the simple site. It drags anywhere on screen, sits under the windows, and closes until the next load.
 import { test, expect } from "@playwright/test";
 
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -76,13 +76,13 @@ test("it drags, stays on screen, sits under windows, and ignores the desktop's r
   await expect(page.locator(".ctx")).toHaveCount(0);
 });
 
-test("closing it lasts for the visit, and Restart brings it back", async ({ page }) => {
+test("closing it hides it until the page loads again, and Restart brings it back", async ({ page }) => {
   await boot(page);
   await page.getByRole("button", { name: "Close the welcome note" }).click();
   await expect(page.locator(".note")).toHaveCount(0);
   await page.reload();
-  await expect(page.locator(".win[aria-label='About Shlok']")).toBeVisible();
-  await expect(page.locator(".note")).toHaveCount(0);
+  await expect(page.locator(".note")).toBeVisible();
+  await page.getByRole("button", { name: "Close the welcome note" }).click();
   await page.locator(".logo").click();
   await page.getByRole("button", { name: "Restart" }).click();
   await expect(page.locator(".note")).toBeVisible({ timeout: 5000 });
