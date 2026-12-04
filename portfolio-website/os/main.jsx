@@ -34,8 +34,10 @@ const usePhone = () => {
 const phoneWall = (w) => w.replace("/wall/", "/wall/phone/");
 /* the boot screen runs its bar for BOOT_MS and ends once the bar is full and the wallpaper is decoded (or 1.5 s
    after the app starts, whichever is later, if the wallpaper is slow). On a page load the bar is already running:
-   it is in the HTML and starts at first paint, so the app picks it up where it is instead of restarting it. */
+   it is in the HTML and starts at first paint, so the app picks it up where it is instead of restarting it. It also
+   waits for the type faces, inside the same 1.5 s cap. */
 const BOOT_MS = 1200;
+const FACES = ['600 34px "Clash Display"', '400 15px Satoshi', '700 15px Satoshi'];
 function Boot({ done, wall, first }) {
   const [since] = useState(() => (first ? performance.now() - (performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? performance.now()) : 0));
   useEffect(() => {
@@ -45,7 +47,9 @@ function Boot({ done, wall, first }) {
     const img = new Image();
     img.src = wall;
     const rest = Math.max(0, BOOT_MS - since);
-    Promise.all([new Promise((r) => setTimeout(r, rest)), img.decode().catch(() => {})]).then(finish);
+    /* the faces too, so windows that measure their text (About sizes itself to fit) measure the real font */
+    const faces = FACES.map((f) => document.fonts?.load(f).catch(() => {}));
+    Promise.all([new Promise((r) => setTimeout(r, rest)), img.decode().catch(() => {}), ...faces]).then(finish);
     const cap = setTimeout(finish, Math.max(rest, 1500));
     return () => { over = true; clearTimeout(cap); };
   }, [done, wall, since]);

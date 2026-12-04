@@ -46,6 +46,8 @@
         ]
       }
     </script>
+<!-- Fonts aren't preloaded. A preloaded face holds its text back for up to 100 ms (font-display: swap), which
+     cost about 140 ms of first paint on a throttled phone. The boot screen waits for them instead (main.jsx). -->
 <link rel="preload" as="image" href="/wall/forest.webp" media="(min-width: 761px)" />
 <link rel="preload" as="image" href="/wall/phone/forest.webp" media="(max-width: 760px)" />
 <!-- the largest paint on a desktop is the headshot in About; fetched during the boot screen, not after it -->

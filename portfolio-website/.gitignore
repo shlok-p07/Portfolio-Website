@@ -47,3 +47,9 @@ playwright-report/
 # local design prototypes and the design tool's state
 proto/
 .impeccable/
+
+# ITF fonts (Clash Display, Satoshi): the ITF Free Font License forbids
+# redistributing them through a public repository, so scripts/fetch-fonts.mjs
+# downloads them at build time instead.
+public/fonts/clash-display-*.woff2
+public/fonts/satoshi-*.woff2
