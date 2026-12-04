@@ -111,3 +111,20 @@ test("the simple site links the same work", async ({ page }) => {
   await page.getByRole("tab", { name: /Rainfall Learning/ }).click();
   await expect(page.locator('a[href*="subject=Rainfall%20Learning%20code"]', { hasText: "Code on request" })).toBeVisible();
 });
+
+test("both front ends set Clash Display and Satoshi from this site, and fetch nothing from a font service", async ({ page }) => {
+  const away = [];
+  page.on("request", (r) => { if (/fontshare|googleapis|gstatic/.test(r.url())) away.push(r.url()); });
+  for (const [path, ready] of [["/", ".win"], ["/simple/", "main h1"]]) {
+    await page.goto(path);
+    await expect(page.locator(ready).first()).toBeVisible();
+    const loaded = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/"/g, ""));
+    });
+    expect(loaded, path).toEqual(expect.arrayContaining(["Clash Display", "Satoshi"]));
+    const own = await page.evaluate(() => performance.getEntriesByType("resource").filter((e) => /\.woff2$/.test(e.name)).every((e) => e.name.startsWith(location.origin)));
+    expect(own, `${path} serves its fonts itself`).toBe(true);
+  }
+  expect(away).toEqual([]);
+});

@@ -183,7 +183,7 @@ const EXPERIENCE_RAW = [
       "Lead weekly labs and office hours for more than 50 students across two lab sections, and grade against detailed rubrics with written feedback on SOLID principles, design and correctness.",
       "Built and deployed a QR check-in app in Flask that more than 150 students have used; 91% of students checked themselves in on its first day.",
       "Kept check-ins honest by rotating HMAC-signed QR codes every 30 seconds, enforcing check-in windows on the server clock, locking each email to one phone and sizing rate limits for a full classroom sharing one campus IP.",
-      "Guide students in unit testing with JUnit and Mockito through the Gradle wrapper, matching the grading environment.",
+      "Guide students in unit testing with JUnit and Mockito, run through the Gradle wrapper to match the grading environment.",
     ],
   },
 
@@ -300,7 +300,7 @@ const RESEARCH_RAW = [
     period: "Fall 2026",
     work: [
       "Scenarios span six channels: email, SMS, voice, QR codes, social media and web pages.",
-      "Deterministic application logic constrains every scenario to a fixed taxonomy of eight gradeable red-flag cues.",
+      "Deterministic application logic constrains every scenario to a fixed taxonomy of eight red-flag cues that can be graded.",
       "Learners classify each message, identify the cues behind their decision and report their confidence, which feeds a calibration score.",
       "An adaptive model steers practice toward each learner's weakest attack types and persuasion tactics, and missed cues return through spaced repetition. Personalized targeting is gated by opt-in consent.",
       "In a formative evaluation, five student participants rated the clarity of the red-flag explanations 5.2 out of 6; their feedback drove four design revisions.",

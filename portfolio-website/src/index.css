@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
 @theme {
   /* Roles, not hues: ink is foreground and borders, paper the page, haze a

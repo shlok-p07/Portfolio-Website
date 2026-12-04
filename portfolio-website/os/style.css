@@ -1,12 +1,15 @@
 /* ShlokOS. A small operating system whose apps run my real work. Solid dark
    windows, one orange for "you are doing something", the wallpaper is my photo. */
+@import "../src/fonts.css";
 :root {
   --win: #1c1c1e; --raise: #2c2c2e; --raise2: #3a3a3c; --ink: #f5f5f7; --muted: #a1a1a6;
   --hair: rgba(255, 255, 255, 0.1); --hot: #ff5b1f; --ok: #30d158; --no: #ff6961;
   --glass: rgba(22, 22, 24, 0.72);
   --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
-  --sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  /* Clash Display for headings, Satoshi for everything else, JetBrains Mono for code and keys (src/fonts.css) */
+  --display: "Clash Display", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --sys: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -30,7 +33,7 @@ kbd { font: 500 0.9em var(--mono); padding: 1px 6px; border-radius: 5px; backgro
 
 /* ---------- boot ---------- */
 .boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 28px; background: #000; width: 100%; }
-.boot-mark { font: 600 34px/1 var(--sys); letter-spacing: -0.02em; }
+.boot-mark { font: 600 34px/1 var(--display); letter-spacing: -0.02em; }
 .boot-bar { width: 180px; height: 4px; border-radius: 4px; background: #2c2c2e; overflow: hidden; }
 .boot-bar span { display: block; height: 100%; width: 100%; background: var(--ink); transform-origin: 0 50%; animation: load 1.2s var(--ease) both; } /* BOOT_MS in main.jsx */
 @keyframes load { from { transform: scaleX(0); } }
@@ -138,7 +141,7 @@ p, li, dd, blockquote { text-wrap: pretty; }
 /* ---------- about ---------- */
 .about { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 28px; padding: 28px; align-items: start; }
 .about-face { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; }
-.about h1 { margin: 0; font: 700 34px/1.05 var(--sys); letter-spacing: -0.025em; }
+.about h1 { margin: 0; font: 600 34px/1.05 var(--display); letter-spacing: -0.01em; word-spacing: 0.06em; }
 .spec { margin: 18px 0 0; display: grid; gap: 0; }
 .spec div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-top: 1px solid var(--hair); font-size: 13.5px; }
 .spec dt { color: var(--muted); }
@@ -227,7 +230,7 @@ p, li, dd, blockquote { text-wrap: pretty; }
 .detail { padding: 0; }
 .tab-body > .detail { padding: 22px; }
 .meta { margin: 0; font-size: 12.5px; color: var(--muted); }
-.detail h2 { margin: 4px 0 0; font-size: 24px; letter-spacing: -0.02em; line-height: 1.15; }
+.detail h2 { margin: 4px 0 0; font-family: var(--display); font-weight: 600; font-size: 24px; letter-spacing: -0.02em; line-height: 1.15; }
 .lead { margin: 10px 0 0; font-size: 15px; max-width: 64ch; }
 .detail ul { margin: 14px 0 0; padding-left: 1.1em; max-width: 68ch; }
 .detail li { font-size: 14px; margin-top: 7px; }
@@ -271,7 +274,7 @@ p, li, dd, blockquote { text-wrap: pretty; }
 .phone::before { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); pointer-events: none; }
 .p-bar { position: relative; display: flex; justify-content: flex-end; gap: 10px; padding: 10px 18px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .home { position: relative; flex: 1; overflow: auto; padding: 24px 20px 40px; }
-.home h1 { margin: 0; font: 700 34px/1.05 var(--sys); letter-spacing: -0.025em; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5); }
+.home h1 { margin: 0; font: 600 34px/1.05 var(--display); letter-spacing: -0.01em; word-spacing: 0.06em; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5); }
 .home > p { margin: 8px 0 0; font-size: 15px; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
 .grid { margin: 26px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 8px; }
 .grid button { display: grid; justify-items: center; gap: 6px; width: 100%; font-size: 11.5px; font-weight: 600; text-align: center; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); }
@@ -324,10 +327,11 @@ p, li, dd, blockquote { text-wrap: pretty; }
 .note::before { content: ""; position: absolute; top: -9px; left: 50%; width: 88px; height: 20px; margin-left: -44px; background: rgba(255, 255, 255, 0.5); transform: rotate(2.5deg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
 .note.is-held { cursor: grabbing; transform: rotate(0deg) scale(1.03); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), 0 34px 50px -18px rgba(0, 0, 0, 0.75); }
 @keyframes note-in { from { opacity: 0; transform: translateY(-18px) rotate(-7deg); } }
-.note h2 { margin: 0 32px 8px 0; font: 700 17px/1.25 var(--sys); letter-spacing: -0.01em; }
+.note h2 { margin: 0 32px 8px 0; font: 600 18px/1.2 var(--display); letter-spacing: 0; word-spacing: 0.04em; }
 .note p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.45; }
 /* balance, not pretty: in a column this narrow, pretty still left a lone word on a last line */
 .note h2, .note p { text-wrap: balance; }
+.note p:not(.note-sign) { text-align: start; hyphens: manual; -webkit-hyphens: manual; } /* about 30 characters a line: too short to justify */
 .note .note-q { margin-bottom: 4px; font-weight: 600; }
 .note :focus-visible { outline-color: #1d1d1f; }
 .note-k { font: 500 12px/1 var(--mono); padding: 3px 6px; border-radius: 5px; background: rgba(0, 0, 0, 0.08); border: 1px solid rgba(0, 0, 0, 0.22); color: #1d1d1f; vertical-align: 1px; }
