@@ -32,7 +32,7 @@ kbd { font: 500 0.9em var(--mono); padding: 1px 6px; border-radius: 5px; backgro
 .boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 28px; background: #000; width: 100%; }
 .boot-mark { font: 600 34px/1 var(--sys); letter-spacing: -0.02em; }
 .boot-bar { width: 180px; height: 4px; border-radius: 4px; background: #2c2c2e; overflow: hidden; }
-.boot-bar span { display: block; height: 100%; width: 100%; background: var(--ink); transform-origin: 0 50%; animation: load 0.6s var(--ease) both; }
+.boot-bar span { display: block; height: 100%; width: 100%; background: var(--ink); transform-origin: 0 50%; animation: load 1.2s var(--ease) both; } /* BOOT_MS in main.jsx */
 @keyframes load { from { transform: scaleX(0); } }
 
 /* ---------- desktop ---------- */

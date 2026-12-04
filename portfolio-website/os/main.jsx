@@ -28,26 +28,27 @@ const usePhone = () => {
 /* ---------- boot ---------- */
 /* phones get a portrait crop of the same wallpaper, at the same pixel density */
 const phoneWall = (w) => w.replace("/wall/", "/wall/phone/");
-/* the boot screen lasts until the wallpaper is decoded: on screen at least 0.6 s so it does not flash, and at
-   most 1.5 s after the app starts. On a page load the screen has been up since first paint (it is in the HTML),
-   so that time counts toward the 0.6 s; on Restart the full 0.6 s runs. */
+/* the boot screen runs its bar for BOOT_MS and ends once the bar is full and the wallpaper is decoded (or 1.5 s
+   after the app starts, whichever is later, if the wallpaper is slow). On a page load the bar is already running:
+   it is in the HTML and starts at first paint, so the app picks it up where it is instead of restarting it. */
+const BOOT_MS = 1200;
 function Boot({ done, wall, first }) {
+  const [since] = useState(() => (first ? performance.now() - (performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? performance.now()) : 0));
   useEffect(() => {
     if (calm()) { const t = setTimeout(done, 0); return () => clearTimeout(t); }
     let over = false;
     const finish = () => { if (!over) { over = true; done(); } };
     const img = new Image();
     img.src = wall;
-    const painted = first ? performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0 : performance.now();
-    const rest = Math.max(0, 600 - (performance.now() - painted));
+    const rest = Math.max(0, BOOT_MS - since);
     Promise.all([new Promise((r) => setTimeout(r, rest)), img.decode().catch(() => {})]).then(finish);
-    const cap = setTimeout(finish, 1500);
+    const cap = setTimeout(finish, Math.max(rest, 1500));
     return () => { over = true; clearTimeout(cap); };
-  }, [done, wall, first]);
+  }, [done, wall, since]);
   return (
     <button className="boot" onClick={done} aria-label="Skip start-up">
       <span className="boot-mark">ShlokOS</span>
-      <span className="boot-bar"><span /></span>
+      <span className="boot-bar"><span style={{ animationDelay: `${-Math.round(since)}ms` }} /></span>
     </button>
   );
 }
@@ -306,9 +307,9 @@ function Desktop({ wallpaper, setWallpaper, restart }) {
 }
 
 /* ---------- the welcome note: a sticky note in the top-right corner, on the desktop layer under the windows ---------- */
-/* drag it anywhere; closing it is the one-click alternative to dragging it out of the way, and lasts for the visit */
+/* drag it anywhere; closing it is the one-click alternative to dragging it out of the way, until the next page load */
 function Note({ search, open }) {
-  const [closed, setClosed] = useState(() => sessionStorage.getItem("shlokos-note") === "closed");
+  const [closed, setClosed] = useState(false);
   const [at, setAt] = useState(null); // null: its place in the corner, from the stylesheet
   const [held, setHeld] = useState(false);
   const ref = useRef(null);
@@ -332,7 +333,6 @@ function Note({ search, open }) {
     const up = () => { setHeld(false); el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); };
     el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
   };
-  const close = () => { sessionStorage.setItem("shlokos-note", "closed"); setClosed(true); };
   return (
     <aside ref={ref} className={`note ${held ? "is-held" : ""}`} aria-labelledby="note-h" onPointerDown={grab}
       style={at ? { left: at.x, top: at.y, right: "auto" } : undefined}>
@@ -342,7 +342,7 @@ function Note({ search, open }) {
       <p className="note-q">Rather just read?</p>
       <a className="note-go" href={SIMPLE}>The simple version<span aria-hidden="true">›</span></a>
       <p className="note-sign">Shlok</p>
-      <button className="note-x" onClick={close} aria-label="Close the welcome note" title="Close"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" /></svg></button>
+      <button className="note-x" onClick={() => setClosed(true)} aria-label="Close the welcome note" title="Close"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" /></svg></button>
     </aside>
   );
 }
@@ -429,7 +429,7 @@ function OS() {
   const phone = usePhone();
   const done = useCallback(() => { sessionStorage.setItem("shlokos-booted", "1"); setBooted(true); }, []);
   const setWallpaper = (w) => { sessionStorage.setItem("shlokos-wall", w); setWall(w); };
-  const restart = () => { for (const k of ["shlokos-booted", "shlokos-wall", "shlokos-note"]) sessionStorage.removeItem(k); setWall(DEFAULT_WALL); setBooted(false); setGen((g) => g + 1); };
+  const restart = () => { for (const k of ["shlokos-booted", "shlokos-wall"]) sessionStorage.removeItem(k); setWall(DEFAULT_WALL); setBooted(false); setGen((g) => g + 1); };
   if (!booted) return <Boot done={done} first={gen === 0} wall={phone ? phoneWall(wallpaper) : wallpaper} />;
   return phone ? <Phone key={gen} wallpaper={wallpaper} setWallpaper={setWallpaper} /> : <Desktop key={gen} wallpaper={wallpaper} setWallpaper={setWallpaper} restart={restart} />;
 }

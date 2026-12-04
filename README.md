@@ -18,14 +18,14 @@ Both read `portfolio-website/src/content.js`, so a fact changes in one place.
 | Terminal | `help`, `ls`, `cat leveledge`, `forecast`, `repos`, `open <app>`. |
 | Spotlight | `⌘K` or `Ctrl+K` searches everything. Typing a level such as `7000` gets LevelEdge's probability inline. |
 
-Windows drag, resize, minimise, maximise and snap to screen edges. Right-click the desktop to change the wallpaper (my photos). A sticky note in the top-right corner welcomes visitors, says what to try and links the simple site. It drags anywhere, sits under the windows, and stays closed for the visit once closed.
+Windows drag, resize, minimise, maximise and snap to screen edges. Right-click the desktop to change the wallpaper (my photos). A sticky note in the top-right corner welcomes visitors, says what to try and links the simple site. It drags anywhere and sits under the windows. Closing it hides it until the page loads again.
 
 ## Decisions worth knowing
 
 - **The API goes through a same-origin proxy.** LevelEdge's Lambda sends no CORS headers. `/le/*` is a Vercel rewrite in production (`vercel.json`) and a Vite proxy in development and preview. If the API takes more than 8 seconds, the forecaster shows a saved run and says so.
 - **Probabilities are read from the forecast's own quantiles.** The API returns nine quantiles (2.5% to 97.5%) for each horizon. The chance of closing above a level is interpolated linearly between the two quantiles around it, and anything beyond the outer quantiles is reported as `>97%` or `<3%` rather than extrapolated.
 - **Embedded sites can't steal the keyboard.** A cross-origin iframe that calls `focus()` on load would swallow every shortcut, and the parent page receives no pointer events over that iframe. So when focus jumps into one, the OS checks where the pointer was last seen and whether Tab was just pressed. A person who clicked or tabbed in keeps focus there, and the window comes forward. Otherwise focus returns to where it was.
-- **The boot screen is part of the HTML**, so it paints before any script runs. It ends once the wallpaper has decoded (at least 0.6 s, at most 1.5 s). Phones get a portrait crop of each wallpaper at the same pixel density, about a third of the bytes.
+- **The boot screen is part of the HTML**, so it paints before any script runs. Its bar starts at first paint and runs 1.2 s, and the app picks it up where it is rather than restarting it. The screen ends once the bar is full and the wallpaper has decoded (or 1.5 s after the app starts, if the wallpaper is slow). Phones get a portrait crop of each wallpaper at the same pixel density, about a third of the bytes.
 - **PhishAware opens in a new tab** because `phish-aware.tech` sends `X-Frame-Options: DENY`. The others are embedded.
 
 ## Tests
@@ -46,15 +46,15 @@ Measured with `node scripts/perf.mjs` against the production build in Chromium: 
 
 | Page | First paint | Largest paint | Usable | Drawn | Transferred |
 | --- | --- | --- | --- | --- | --- |
-| ShlokOS, desktop | 908 ms | see below | 2,288 ms | 2,793 ms | 269 KB |
-| ShlokOS, phone | 916 ms | 2,048 ms | 1,870 ms | 2,336 ms | 192 KB |
+| ShlokOS, desktop | 532 ms | see below | 1,886 ms | 2,372 ms | 269 KB |
+| ShlokOS, phone | 488 ms | 1,792 ms | 1,756 ms | 2,022 ms | 192 KB |
 | Simple site, phone | 776 ms | 1,768 ms | | | 536 KB |
 
-On the same machine and settings, the build before these changes measured 2,509 ms usable, 3,511 ms drawn and 455 KB on the desktop, and 2,420 ms, 3,549 ms and 325 KB on a phone. Four changes got the desktop's first screen there:
+The ShlokOS rows include the boot screen's 1.2 s bar, which is there on purpose; on a fast connection it is most of the wait (the desktop is usable at about 1.3 s). In one earlier run, measured back to back on the same machine and settings, these four changes took the desktop from 3,511 to 2,793 ms drawn and from 455 to 269 KB, and a phone from 3,549 to 2,336 ms and from 325 to 192 KB:
 
 - **The headshot is fetched during the boot screen.** It is the largest image on the first screen, and the browser used to find it only once the About window rendered, then wait another half second for it. `index.html` now preloads a 450 px copy (15 KB, twice the size About shows it; the original is 41 KB).
 - **The Photos icon is a 2 KB crop, not the 110 KB photo.** It showed the current wallpaper by loading the full thumbnail for a 52 px tile.
-- **The boot screen no longer restarts its minimum.** It stays at least 0.6 s so it doesn't flash, but on a page load it has been on screen since first paint, so that time now counts. It ends about 0.1 s after the wallpaper decodes instead of 0.5 s after.
+- **The boot screen no longer restarts its timer when the app starts.** It has been on screen since first paint, so that time counts.
 - **The forest wallpaper is re-encoded:** 148 KB from 199 KB, with SSIM 0.990 against the old file. The boot screen waits for it, so its bytes set when the desktop appears.
 
 Chrome's largest-contentful-paint figure for the desktop is now the boot screen's wordmark, because it leaves out anything that fades in from transparent and the About window does. Read "Drawn" instead. The simple site's row is from an earlier run: it loads its fonts from Fontshare and Google Fonts, and on a throttled connection that sometimes never finishes. Layout shift is 0 on all three.
