@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PROJECTS, EXPERIENCE, EXPERIENCE_ALSO, RESEARCH, PROFILE, CONTACT, TOOLKIT } from "../src/content.js";
 import { PHOTOS } from "./photos.js";
-import { SHORT, RESEARCH_SHORT } from "./copy.js";
+import { SHORT, RESEARCH_SHORT, BUILT } from "./copy.js";
 import { CUE_LABELS, SCENARIOS } from "./data.js";
 import { mountForecast, getOutlook, model, fmt, day } from "./forecast.js";
 
@@ -239,7 +239,11 @@ const CODE = [
     : { key: e.org + "-code", label: e.org, sub: `${e.role} · private repository, code on request`, href: onRequest(e), request: true }),
 ].filter((x, i, all) => all.findIndex((y) => y.key === x.key) === i);
 export const FOLDERS = {
-  Projects: PROJECTS.map((p) => ({ key: p.title, label: name(p), sub: SHORT[p.title]?.line, icon: p.logo, item: p })),
+  // newest first, whether built on my own or inside a role (those carry fromRole, so search lists them once)
+  Projects: [
+    ...PROJECTS.map((p) => ({ key: p.title, label: name(p), sub: SHORT[p.title]?.line, icon: p.logo, item: p })),
+    ...BUILT.map((b) => { const e = EXPERIENCE.find((x) => x.org === b.org); return { key: b.title, label: b.title, sub: b.line, icon: e.logo, item: e, fromRole: true }; }),
+  ].sort((a, b) => (b.item.start || "").localeCompare(a.item.start || "")),
   Experience: EXPERIENCE.map((e) => ({ key: e.org + e.role, label: e.org, sub: `${e.role} · ${e.period}`, icon: e.logo, item: e })),
   Research: RESEARCH.map((r) => { const s = RESEARCH_SHORT.find((x) => r.title.startsWith(x.match)); return { key: r.title, label: s?.label || r.title, sub: `${s?.venue || ""} · ${r.period}`, item: r }; }),
   Code: CODE,

@@ -13,7 +13,7 @@ const boot = async (page) => {
 test("every repository is in Files > Code, and private ones are on request", async ({ page }) => {
   await boot(page);
   await page.locator(".dock [aria-label^=Files]").click();
-  await win(page, "Files").getByRole("button", { name: "Code" }).click();
+  await win(page, "Files").getByRole("button", { name: "Code", exact: true }).click();
   const rows = win(page, "Files").locator(".list a");
   for (const repo of ["shlok-p07/Phish-Aware", "krish1patel/LevelEdge", "shlok-p07/Reinforcement-Learning---Derivative-Hedging", "Oasis-NEU/NuRateOn", "Oasis-NEU/NUHire", "SGAOperations/website-development"]) {
     const row = rows.filter({ hasText: repo });
