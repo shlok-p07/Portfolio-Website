@@ -24,7 +24,7 @@ test("wallpapers and the phone layout", async ({ page }, testInfo) => {
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await send("Page.reload"); await sleep(1500);
   const tap = (txt) => ev(`[...document.querySelectorAll('.grid button')].find(b=>b.textContent.includes(${JSON.stringify(txt)})).click()`);
-  for (const app of ["About", "PhishAware", "Files", "Terminal", "Photos", "NURateOn", "Resume"]) {
+  for (const app of ["Projects", "Experience", "Research", "Code", "About", "PhishAware", "Terminal", "Photos", "NURateOn", "Resume"]) {
     await tap(app); await sleep(400);
     const ok = await ev("!!document.querySelector('.sheet .content > *')");
     await ev("document.querySelector('.sheet .back').click()"); await sleep(200);

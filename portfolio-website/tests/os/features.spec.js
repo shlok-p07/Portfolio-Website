@@ -22,7 +22,7 @@ test("launch, Spotlight, snapping, right-click menu, simple version", async ({ p
   // --- first visit, simplified desktop
   check("first visit gets the forest wallpaper", (await ev("document.querySelector('.desk').style.getPropertyValue('--wall')")).includes("/wall/forest.webp"));
   check("dock has 7 apps, no Mail", (await ev("document.querySelectorAll('.dock button').length")) === 7 && !(await ev("!!document.querySelector('.dock [aria-label^=Mail]')")));
-  check("one desktop icon (Resume.pdf), no dock duplicates", (await ev("[...document.querySelectorAll('.icons button')].map(b=>b.textContent).join()")) === "Resume.pdf");
+  check("desktop icons: every Files folder by name, then Resume.pdf", (await ev("[...document.querySelectorAll('.icons button')].map(b=>b.textContent).join()")) === "Projects,Experience,Research,Code,Resume.pdf");
   check("About shows the email with a copy button", await ev(`${win("About Shlok")}.querySelector('.spec .mini')?.textContent === 'Copy'`));
   check("About no longer repeats the name in a Model row", !(await ev(`${win("About Shlok")}.innerText.includes('Model')`)));
   check("About hint fits inside its window", await ev(`(()=>{const c=${win("About Shlok")}.querySelector('.content');return c.scrollHeight<=c.clientHeight+1})()`), await ev(`(()=>{const c=${win("About Shlok")}.querySelector('.content');return c.scrollHeight+' vs '+c.clientHeight})()`));

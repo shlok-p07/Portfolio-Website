@@ -14,9 +14,9 @@ Both read `portfolio-website/src/content.js`, so a fact changes in one place.
 | LevelEdge | The live S&P 500 forecast from [LevelEdge](https://github.com/krish1patel/LevelEdge)'s API. Drag the crosshair to ask for the chance of closing above any level on any horizon it forecasts. |
 | PhishAware | A link to the live site, plus an optional five-message quiz built on PhishAware's own scenarios and eight-cue grader. |
 | NURateOn | The live app, embedded. |
-| Files | Projects, roles and research, plus a Code folder listing every repository. |
+| Files | Projects, roles and research, plus a Code folder listing every repository. Each folder is also on the desktop and the phone's home screen by name, so nobody has to guess that "Files" holds them. |
 | Terminal | `help`, `ls`, `cat leveledge`, `forecast`, `repos`, `open <app>`. |
-| Spotlight | `⌘K` or `Ctrl+K` searches everything. Typing a level such as `7000` gets LevelEdge's probability inline. |
+| Spotlight | `⌘K` or `Ctrl+K` searches everything, folders included: "experience" lists the folder and every role. Typing a level such as `7000` gets LevelEdge's probability inline. |
 
 Windows drag, resize, minimise, maximise and snap to screen edges. Right-click the desktop to change the wallpaper (my photos). A sticky note in the top-right corner welcomes visitors, says what to try and links the simple site. It drags anywhere and sits under the windows. Closing it hides it until the page loads again.
 
@@ -26,11 +26,12 @@ Windows drag, resize, minimise, maximise and snap to screen edges. Right-click t
 - **Probabilities are read from the forecast's own quantiles.** The API returns nine quantiles (2.5% to 97.5%) for each horizon. The chance of closing above a level is interpolated linearly between the two quantiles around it, and anything beyond the outer quantiles is reported as `>97%` or `<3%` rather than extrapolated.
 - **Embedded sites can't steal the keyboard.** A cross-origin iframe that calls `focus()` on load would swallow every shortcut, and the parent page receives no pointer events over that iframe. So when focus jumps into one, the OS checks where the pointer was last seen and whether Tab was just pressed. A person who clicked or tabbed in keeps focus there, and the window comes forward. Otherwise focus returns to where it was.
 - **The boot screen is part of the HTML**, so it paints before any script runs. Its bar starts at first paint and runs 1.2 s, and the app picks it up where it is rather than restarting it. The screen ends once the bar is full and the wallpaper has decoded (or 1.5 s after the app starts, if the wallpaper is slow). Phones get a portrait crop of each wallpaper at the same pixel density, about a third of the bytes.
+- **The first Tab stop is a skip link to the one-page site**, which reads best with a screen reader. The window open at launch doesn't take focus, so the keyboard order runs: skip link, menu bar, folders, welcome note, About, dock. (Safari's Tab skips links unless "Press Tab to highlight each item" is on; Option+Tab reaches them.)
 - **PhishAware opens in a new tab** because `phish-aware.tech` sends `X-Frame-Options: DENY`. The others are embedded.
 
 ## Tests
 
-`portfolio-website/tests/` holds Playwright tests for both front ends. They cover window management, keyboard shortcuts, focus, every app, Spotlight, snapping, wallpapers, the phone layout, the repository and demo links on both sites, the welcome note, lines that end on a lone word, and an axe-core audit for WCAG 2.2 A and AA on both front ends (desktop and phone, with every app window open). CI runs them in Chromium, Firefox and WebKit, after linting, against the production build.
+`portfolio-website/tests/` holds Playwright tests for both front ends. They cover window management, keyboard shortcuts, focus, every app, Spotlight, snapping, wallpapers, the phone layout, the repository and demo links on both sites, the welcome note, finding each folder from the desktop, the phone and search, the skip link, lines that end on a lone word, and an axe-core audit for WCAG 2.2 A and AA on both front ends (desktop and phone, with every app window open). CI runs them in Chromium, Firefox and WebKit, after linting, against the production build.
 
 ```sh
 cd portfolio-website
