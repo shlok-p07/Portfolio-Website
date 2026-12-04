@@ -8,14 +8,16 @@ function index({ open, setWallpaper, restart }) {
   const items = [];
   const add = (group, label, sub, glyph, run, words = "", app) => items.push({ group, label, sub, glyph, run, app, hay: `${label} ${sub} ${words}`.toLowerCase() });
   for (const [id, a] of Object.entries(APPS)) if (!(a.desktopOnly && matchMedia("(max-width: 760px)").matches)) add("Apps", a.title, "Open", a.glyph, () => open(id), id, id);
+  // each folder by name, so "projects" or "experience" finds the folder as well as what is in it
+  for (const folder of Object.keys(FOLDERS)) add("Folders", folder, "Folder in Files", "files", () => open("files", { props: { start: folder } }), "folder files");
   for (const [folder, list] of Object.entries(FOLDERS)) for (const x of list) {
     if (x.href) { // the Code folder: straight to the repository (or an email for a private one)
-      add("Code", x.label, x.sub, x.request ? "mail" : "code", () => (x.request ? location.assign(x.href) : window.open(x.href, "_blank", "noopener")), "repo repository github source code");
+      add("Code", x.label, x.sub, x.request ? "mail" : "code", () => (x.request ? location.assign(x.href) : window.open(x.href, "_blank", "noopener")), "code repo repository github source");
       continue;
     }
     const it = x.item;
     add(folder, x.label, x.sub || "", folder === "Projects" ? "files" : "resume", () => open("files", { props: { start: folder, pick: x.key } }),
-      [it.title, it.role, it.org, it.stack, it.overview, it.summary].filter(Boolean).join(" "));
+      [folder, it.title, it.role, it.org, it.stack, it.overview, it.summary].filter(Boolean).join(" "));
   }
   for (const w of WALL_LIST) add("Wallpaper", w.caption, "Set as wallpaper", "wall", () => setWallpaper(w.wall), "wallpaper background photo");
   add("Actions", "Email Shlok", MAIL.value, "mail", () => location.assign(MAIL.href), "contact mail hire");

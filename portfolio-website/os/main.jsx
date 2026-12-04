@@ -1,10 +1,14 @@
 import { StrictMode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { APPS, AppIcon, Glyph, WALLS, WALL_LIST, DEFAULT_WALL, SIMPLE, MOD, SHORTCUTS, keyFor } from "./apps.jsx";
+import { APPS, AppIcon, Glyph, WALLS, WALL_LIST, DEFAULT_WALL, SIMPLE, MOD, SHORTCUTS, keyFor, FOLDERS } from "./apps.jsx";
 import { Spotlight } from "./spotlight.jsx";
 import "./style.css";
 
 const DOCK = ["about", "forecast", "phish", "dining", "files", "terminal", "photos"];
+/* Files' folders, named on the desktop and the phone's home screen so nobody has to guess that "Files" holds them */
+const FOLDER_NAMES = Object.keys(FOLDERS);
+/* the first thing a keyboard reaches: the one-page site reads best with a screen reader */
+const Skip = () => <a className="skip" href={SIMPLE}>Skip to the one-page version</a>;
 const BAR = 30, DOCK_H = 84, EDGE = 8;
 /* where a window lands when it is dropped on a screen edge */
 const snapRect = (zone) => {
@@ -100,14 +104,15 @@ function Win({ w, app, focus, close, minimize, update, onZone, wallpaper, childr
   useLayoutEffect(() => { latest.current = focus; });
   useEffect(() => {
     const el = ref.current;
-    // leave focus where an app's own autoFocus put it (the terminal prompt)
-    if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
+    // leave focus where an app's own autoFocus put it (the terminal prompt). The window open at launch takes no
+    // focus, so a keyboard's first Tab reaches the skip link and the menu bar rather than About's buttons.
+    if (!w.quiet && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
     // native, in the capture phase: apps that redraw their own DOM on pointerdown
     // (the forecaster) detach the target before React could see the event
     const on = () => latest.current();
     el.addEventListener("pointerdown", on, true);
     return () => el.removeEventListener("pointerdown", on, true);
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // windows that hold a fixed page (About) take the height of their content, whatever the browser's font metrics
   useLayoutEffect(() => {
     if (!app.autoHeight) return;
@@ -175,7 +180,7 @@ function Desktop({ wallpaper, setWallpaper, restart }) {
   useSpotKey(toggleSpot);
   const z = useRef(10);
   const top = wins.filter((w) => !w.min && !w.going).sort((a, b) => b.z - a.z)[0];
-  const open = useCallback((id, { at, width, props } = {}) => {
+  const open = useCallback((id, { at, width, props, quiet } = {}) => {
     setWins((ws) => {
       const has = ws.find((w) => w.id === id);
       z.current += 1;
@@ -184,13 +189,13 @@ function Desktop({ wallpaper, setWallpaper, restart }) {
       const W = Math.min(width || a.w, innerWidth - 40), H = Math.min(a.h, innerHeight - BAR - DOCK_H - 30);
       const x = at ? at(W, H).x : Math.max(16, (innerWidth - W) / 2 + (n % 5) * 28 - 56);
       const y = at ? at(W, H).y : Math.max(BAR + 12, (innerHeight - DOCK_H - H) / 2 + (n % 5) * 24 - 30);
-      return [...ws, { id, x, y, w: W, h: H, z: z.current, min: false, max: false, props }];
+      return [...ws, { id, x, y, w: W, h: H, z: z.current, min: false, max: false, props, quiet }];
     });
   }, []);
   // first screen: the forecaster already running, with About on top of it
   useEffect(() => {
     // launch with About alone, centred above the dock
-    open("about", { at: (W, H) => ({ x: Math.round((innerWidth - W) / 2), y: Math.max(BAR + 12, Math.round((innerHeight - DOCK_H - H + BAR) / 2)) }) });
+    open("about", { quiet: true, at: (W, H) => ({ x: Math.round((innerWidth - W) / 2), y: Math.max(BAR + 12, Math.round((innerHeight - DOCK_H - H + BAR) / 2)) }) });
   }, [open]);
   const set = (id, patch) => setWins((ws) => ws.map((w) => (w.id === id ? { ...w, ...patch } : w)));
   // Clicks inside an embedded site never reach this page; the page losing focus to an iframe is the signal.
@@ -273,8 +278,12 @@ function Desktop({ wallpaper, setWallpaper, restart }) {
   };
   return (
     <div className="desk" style={{ "--wall": `url(${wallpaper})` }} onContextMenu={onCtx}>
+      <Skip />
       <MenuBar active={top?.id} open={open} restart={restart} search={toggleSpot} />
       <ul className="icons" aria-label="Desktop">
+        {FOLDER_NAMES.map((f) => (
+          <li key={f}><button onClick={() => open("files", { props: { start: f } })} aria-label={`${f} folder`}><span className="icon-tile is-folder"><Glyph id="files" size={26} /></span><span className="icon-label">{f}</span></button></li>
+        ))}
         <li><button onClick={() => open("resume")}><span className="icon-tile"><Glyph id="resume" size={26} /></span><span className="icon-label">Resume.pdf</span></button></li>
       </ul>
       <Note search={() => setSpot(true)} open={open} />
@@ -337,7 +346,7 @@ function Note({ search, open }) {
     <aside ref={ref} className={`note ${held ? "is-held" : ""}`} aria-labelledby="note-h" onPointerDown={grab}
       style={at ? { left: at.x, top: at.y, right: "auto" } : undefined}>
       <h2 id="note-h">Hi, thanks for stopping by</h2>
-      <p>This is my portfolio, built as a small desktop. Each app in the dock runs my real work, so open whatever looks interesting.</p>
+      <p>This is my portfolio, built as a small desktop. My projects, experience and research are in the folders on the left, and each app in the dock runs my real work.</p>
       <p><button className="note-k" onClick={search}>{MOD}K</button> searches everything, and <button className="note-k" onClick={() => open("keys")}>?</button> lists the window shortcuts. Drag the windows around, and this note too.</p>
       <p className="note-q">Rather just read?</p>
       <a className="note-go" href={SIMPLE}>The simple version<span aria-hidden="true">›</span></a>
@@ -394,13 +403,17 @@ function Phone({ wallpaper, setWallpaper }) {
   const A = app && APPS[app];
   return (
     <div className="phone" style={{ "--wall": `url(${phoneWall(wallpaper)})` }}>
+      {!A && <Skip />}
       <header className="p-bar"><Clock /></header>
       {!A ? (
         <main className="home">
           <h1>Shlok Patel</h1>
           <button className="p-search" onClick={() => setSpot(true)}><Glyph id="search" size={17} />Search projects, roles, or an S&amp;P 500 level</button>
           <ul className="grid">
-            {[...DOCK, "resume"].map((id) => (
+            {FOLDER_NAMES.map((f) => (
+              <li key={f}><button onClick={() => open("files", { props: { start: f } })} aria-label={`${f} folder`}><span className="icon-tile is-folder"><Glyph id="files" size={28} /></span><span>{f}</span></button></li>
+            ))}
+            {[...DOCK.filter((id) => id !== "files"), "resume"].map((id) => (
               <li key={id}><button onClick={() => open(id)}><span className="icon-tile"><AppIcon id={id} size={60} wallpaper={wallpaper} /></span><span>{APPS[id].title.replace("About Shlok", "About")}</span></button></li>
             ))}
           </ul>

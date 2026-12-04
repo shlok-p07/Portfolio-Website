@@ -150,7 +150,7 @@ test("desktop: windows, dock apps, terminal, forecaster, quiz, restart", async (
   check("play again restarts", await ev(`!!${winOf("PhishAware")}.querySelector('.msg')`));
   // desktop icon single click
   await ev(`[...document.querySelectorAll('.win')].forEach(w=>{})`);
-  await click(".icons li:first-child button"); await sleep(400);
+  await click(".icons li:last-child button"); await sleep(400);
   check("desktop icon opens Resume", await ev(`!!${winOf("Resume.pdf")}`));
   // browser shrinks: windows stay on screen
   await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 700, deviceScaleFactor: 1, mobile: false }); await sleep(500);
