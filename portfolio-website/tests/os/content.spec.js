@@ -67,12 +67,15 @@ const widows = (page, root) => page.locator(root).evaluate((box) => {
   return out;
 });
 
-test("About lists every language, and no line in About or Files ends on a lone word", async ({ page }) => {
+test("About lists every language, and no line in About, the welcome note or Files ends on a lone word", async ({ page }) => {
   await boot(page);
   const about = win(page, "About Shlok");
   await expect(about.locator(".spec dt", { hasText: "Built" })).toHaveCount(0);
   await expect(about.locator(".spec div", { hasText: "Languages" }).locator("dd")).toHaveText("Python, TypeScript, JavaScript, Java, SQL, C++, HTML/CSS");
   expect(await widows(page, '.win[aria-label="About Shlok"]')).toEqual([]);
+  // the note is tilted 1.5°, which offsets words on one line by a few pixels: read its lines untilted
+  await page.locator(".note").evaluate(async (e) => { await Promise.all(e.getAnimations().map((a) => a.finished)); e.style.transform = "none"; });
+  expect(await widows(page, ".note")).toEqual([]);
   await page.locator(".dock [aria-label^=Files]").click();
   const files = win(page, "Files");
   for (const folder of ["Projects", "Experience", "Research"]) {
@@ -90,10 +93,10 @@ test("apps wear real icons, and Photos shows the current wallpaper", async ({ pa
   for (const id of ["About", "LevelEdge", "PhishAware", "NURateOn", "Photos"]) {
     await expect(page.locator(`.dock [aria-label^="${id}"] .app-img img`), id).toHaveCount(1);
   }
-  await expect(page.locator(".dock [aria-label^=Photos] img")).toHaveAttribute("src", "/life/forest.webp");
+  await expect(page.locator(".dock [aria-label^=Photos] img")).toHaveAttribute("src", "/wall/icon/forest.webp");
   await page.mouse.click(300, 820, { button: "right" });
   await page.locator(".ctx-walls [title=Sunrise]").click();
-  await expect(page.locator(".dock [aria-label^=Photos] img")).toHaveAttribute("src", "/life/wing.webp");
+  await expect(page.locator(".dock [aria-label^=Photos] img")).toHaveAttribute("src", "/wall/icon/wing.webp");
 });
 
 test("the simple site links the same work", async ({ page }) => {

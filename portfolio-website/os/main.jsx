@@ -28,18 +28,22 @@ const usePhone = () => {
 /* ---------- boot ---------- */
 /* phones get a portrait crop of the same wallpaper, at the same pixel density */
 const phoneWall = (w) => w.replace("/wall/", "/wall/phone/");
-/* the boot screen lasts until the wallpaper is decoded: at least 0.6 s so it does not flash, at most 1.5 s */
-function Boot({ done, wall }) {
+/* the boot screen lasts until the wallpaper is decoded: on screen at least 0.6 s so it does not flash, and at
+   most 1.5 s after the app starts. On a page load the screen has been up since first paint (it is in the HTML),
+   so that time counts toward the 0.6 s; on Restart the full 0.6 s runs. */
+function Boot({ done, wall, first }) {
   useEffect(() => {
     if (calm()) { const t = setTimeout(done, 0); return () => clearTimeout(t); }
     let over = false;
     const finish = () => { if (!over) { over = true; done(); } };
     const img = new Image();
     img.src = wall;
-    Promise.all([new Promise((r) => setTimeout(r, 600)), img.decode().catch(() => {})]).then(finish);
+    const painted = first ? performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0 : performance.now();
+    const rest = Math.max(0, 600 - (performance.now() - painted));
+    Promise.all([new Promise((r) => setTimeout(r, rest)), img.decode().catch(() => {})]).then(finish);
     const cap = setTimeout(finish, 1500);
     return () => { over = true; clearTimeout(cap); };
-  }, [done, wall]);
+  }, [done, wall, first]);
   return (
     <button className="boot" onClick={done} aria-label="Skip start-up">
       <span className="boot-mark">ShlokOS</span>
@@ -262,7 +266,7 @@ function Desktop({ wallpaper, setWallpaper, restart }) {
   }, [act, open]);
   // right-click on the bare desktop (not on a window, the dock or the bar)
   const onCtx = (e) => {
-    if (e.target.closest(".win, .dock, .bar, .ctx, .spot-scrim")) return;
+    if (e.target.closest(".win, .dock, .bar, .ctx, .spot-scrim, .note")) return;
     e.preventDefault();
     setCtx({ x: Math.min(e.clientX, innerWidth - 250), y: Math.min(e.clientY, innerHeight - 330) });
   };
@@ -272,6 +276,7 @@ function Desktop({ wallpaper, setWallpaper, restart }) {
       <ul className="icons" aria-label="Desktop">
         <li><button onClick={() => open("resume")}><span className="icon-tile"><Glyph id="resume" size={26} /></span><span className="icon-label">Resume.pdf</span></button></li>
       </ul>
+      <Note search={() => setSpot(true)} open={open} />
       {zone && <div className="snap-ghost" style={(({ x, y, w, h }) => ({ left: x, top: y, width: w, height: h }))(snapRect(zone))} aria-hidden="true" />}
       {wins.map((w) => {
         const a = APPS[w.id], C = a.C;
@@ -297,6 +302,48 @@ function Desktop({ wallpaper, setWallpaper, restart }) {
       {ctx && <DeskMenu at={ctx} close={() => setCtx(null)} open={open} search={() => setSpot(true)} wallpaper={wallpaper} setWallpaper={setWallpaper} />}
       {spot && <Spotlight close={() => setSpot(false)} open={open} setWallpaper={setWallpaper} restart={restart} />}
     </div>
+  );
+}
+
+/* ---------- the welcome note: a sticky note in the top-right corner, on the desktop layer under the windows ---------- */
+/* drag it anywhere; closing it is the one-click alternative to dragging it out of the way, and lasts for the visit */
+function Note({ search, open }) {
+  const [closed, setClosed] = useState(() => sessionStorage.getItem("shlokos-note") === "closed");
+  const [at, setAt] = useState(null); // null: its place in the corner, from the stylesheet
+  const [held, setHeld] = useState(false);
+  const ref = useRef(null);
+  const clamp = useCallback(({ x, y }) => {
+    const el = ref.current;
+    return { x: Math.min(Math.max(8, x), innerWidth - el.offsetWidth - 8), y: Math.min(Math.max(BAR + 8, y), innerHeight - DOCK_H - el.offsetHeight) };
+  }, []);
+  useEffect(() => {
+    const fit = () => setAt((p) => p && clamp(p));
+    addEventListener("resize", fit);
+    return () => removeEventListener("resize", fit);
+  }, [clamp]);
+  if (closed) return null;
+  const grab = (e) => {
+    if (e.button !== 0 || e.target.closest("a, button")) return;
+    e.preventDefault();
+    const el = ref.current, sx = e.clientX, sy = e.clientY, ox = el.offsetLeft, oy = el.offsetTop;
+    el.setPointerCapture(e.pointerId);
+    setHeld(true);
+    const mv = (ev) => setAt(clamp({ x: ox + ev.clientX - sx, y: oy + ev.clientY - sy }));
+    const up = () => { setHeld(false); el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); };
+    el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  };
+  const close = () => { sessionStorage.setItem("shlokos-note", "closed"); setClosed(true); };
+  return (
+    <aside ref={ref} className={`note ${held ? "is-held" : ""}`} aria-labelledby="note-h" onPointerDown={grab}
+      style={at ? { left: at.x, top: at.y, right: "auto" } : undefined}>
+      <h2 id="note-h">Hi, thanks for stopping by</h2>
+      <p>This is my portfolio, built as a small desktop. Each app in the dock runs my real work, so open whatever looks interesting.</p>
+      <p><button className="note-k" onClick={search}>{MOD}K</button> searches everything, and <button className="note-k" onClick={() => open("keys")}>?</button> lists the window shortcuts. Drag the windows around, and this note too.</p>
+      <p className="note-q">Rather just read?</p>
+      <a className="note-go" href={SIMPLE}>The simple version<span aria-hidden="true">›</span></a>
+      <p className="note-sign">Shlok</p>
+      <button className="note-x" onClick={close} aria-label="Close the welcome note" title="Close"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" /></svg></button>
+    </aside>
   );
 }
 
@@ -382,8 +429,8 @@ function OS() {
   const phone = usePhone();
   const done = useCallback(() => { sessionStorage.setItem("shlokos-booted", "1"); setBooted(true); }, []);
   const setWallpaper = (w) => { sessionStorage.setItem("shlokos-wall", w); setWall(w); };
-  const restart = () => { sessionStorage.removeItem("shlokos-booted"); sessionStorage.removeItem("shlokos-wall"); setWall(DEFAULT_WALL); setBooted(false); setGen((g) => g + 1); };
-  if (!booted) return <Boot done={done} wall={phone ? phoneWall(wallpaper) : wallpaper} />;
+  const restart = () => { for (const k of ["shlokos-booted", "shlokos-wall", "shlokos-note"]) sessionStorage.removeItem(k); setWall(DEFAULT_WALL); setBooted(false); setGen((g) => g + 1); };
+  if (!booted) return <Boot done={done} first={gen === 0} wall={phone ? phoneWall(wallpaper) : wallpaper} />;
   return phone ? <Phone key={gen} wallpaper={wallpaper} setWallpaper={setWallpaper} /> : <Desktop key={gen} wallpaper={wallpaper} setWallpaper={setWallpaper} restart={restart} />;
 }
 

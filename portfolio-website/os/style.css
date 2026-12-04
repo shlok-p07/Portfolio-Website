@@ -316,3 +316,25 @@ p, li, dd, blockquote { text-wrap: pretty; }
 .keys-list button:hover:not(:disabled), .keys-list button.is-hit { background: var(--raise); }
 .keys-list button:disabled { cursor: default; }
 .keys-list button.is-hit kbd { background: var(--hot); border-color: var(--hot); color: #000; }
+
+/* ---------- the welcome note ---------- */
+/* paper yellow with near-black ink (15.6:1); the tape and the tilt make it read as stuck on, not as a window */
+.note { --paper: #ffe58f; position: absolute; top: 48px; right: 16px; z-index: 5; width: 232px; padding: 20px 18px 14px; background: var(--paper); color: #1d1d1f; border-radius: 3px 3px 16px 3px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 22px 34px -16px rgba(0, 0, 0, 0.7); transform: rotate(-1.5deg); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: transform 180ms var(--ease), box-shadow 180ms var(--ease); animation: note-in 560ms var(--ease) 500ms backwards; }
+.note::before { content: ""; position: absolute; top: -9px; left: 50%; width: 88px; height: 20px; margin-left: -44px; background: rgba(255, 255, 255, 0.5); transform: rotate(2.5deg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+.note.is-held { cursor: grabbing; transform: rotate(0deg) scale(1.03); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), 0 34px 50px -18px rgba(0, 0, 0, 0.75); }
+@keyframes note-in { from { opacity: 0; transform: translateY(-18px) rotate(-7deg); } }
+.note h2 { margin: 0 32px 8px 0; font: 700 17px/1.25 var(--sys); letter-spacing: -0.01em; }
+.note p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.45; }
+/* balance, not pretty: in a column this narrow, pretty still left a lone word on a last line */
+.note h2, .note p { text-wrap: balance; }
+.note .note-q { margin-bottom: 4px; font-weight: 600; }
+.note :focus-visible { outline-color: #1d1d1f; }
+.note-k { font: 500 12px/1 var(--mono); padding: 3px 6px; border-radius: 5px; background: rgba(0, 0, 0, 0.08); border: 1px solid rgba(0, 0, 0, 0.22); color: #1d1d1f; vertical-align: 1px; }
+.note-k:hover { background: rgba(0, 0, 0, 0.16); }
+.note-go { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin: 0 0 8px; padding: 0 14px 0 16px; border-radius: 999px; background: #1d1d1f; color: var(--paper); font-size: 13.5px; font-weight: 700; white-space: nowrap; text-decoration: none; transition: transform 160ms var(--ease); }
+.note-go:hover { transform: translateX(2px); }
+.note-sign { margin: 0; text-align: right; font: italic 600 15px/1 Georgia, "Times New Roman", serif; }
+.note-x { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #1d1d1f; }
+.note-x svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.note-x:hover { background: rgba(0, 0, 0, 0.08); }
+@media (prefers-reduced-motion: reduce) { .note { animation: none; transition: none; } }
