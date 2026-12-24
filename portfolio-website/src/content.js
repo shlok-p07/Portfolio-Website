@@ -135,7 +135,7 @@ const EXPERIENCE_RAW = [
     overview: "Software engineer on a ten-person team building NU Hire, a hiring simulation for Khoury College in which student teams screen resumes, evaluate recorded interviews and negotiate an offer while an advisor introduces complications in real time. It pilots in CS 1210 in Spring 2027. I lead the AI resume screener and own the project's release reliability: continuous integration, database migrations, container builds and end-to-end quality assurance.",
     points: [
       "Made it impossible to send a student's raw resume to Gemini by branding redacted text as its own TypeScript type, which only the redaction step can create, so a leak is a compile error rather than a code-review catch; no contact details leaked across eight resume layouts.",
-      "Kept one uploaded resume from freezing a live class, since Node runs on a single thread, by anchoring the four regexes that rescanned the text from every character; worst-case time on a 200 KB adversarial file fell from more than two minutes to 27 milliseconds.",
+      "Kept one uploaded resume from freezing a live class, since Node runs on a single thread, by anchoring the four regexes that rescanned the text from every character; worst-case time on a 200 KB adversarial file fell from 122 seconds to 27 milliseconds, about 4,500 times faster.",
       "Set the direction for resume screening with a decision document the team adopted, after comparing keyword matching, an LLM and HackerRank's hiring agent: deterministic keyword ranking, with Gemini only explaining each score, so an outage never stalls a class. Then built the 0–100 matcher, its results table and repository.",
       "Gave the screener the text of every resume and job description by extracting it from PDFs on upload and backfilling existing records at each API start.",
       "Blocked broken changes from reaching main with a GitHub Actions gate of ten required checks, covering tests, a Docker build portable across x86 and ARM, migrations and a security audit.",
@@ -182,7 +182,7 @@ const EXPERIENCE_RAW = [
     points: [
       "Lead weekly labs and office hours for more than 50 students across two lab sections, and grade against detailed rubrics with written feedback on SOLID principles, design and correctness.",
       "Built and deployed a QR check-in app in Flask that more than 150 students have used; 91% of students checked themselves in on its first day.",
-      "Kept check-ins honest by rotating HMAC-signed QR codes every 30 seconds, enforcing check-in windows on the server clock, locking each email to one phone and sizing rate limits for a full classroom sharing one campus IP.",
+      "Kept check-ins honest by rotating HMAC-signed QR codes every 30 seconds, enforcing check-in windows on the server clock, locking each email to one phone and sizing rate limits for a full classroom sharing one campus IP; 23 students checked themselves in within seven minutes.",
       "Guide students in unit testing with JUnit and Mockito, run through the Gradle wrapper to match the grading environment.",
     ],
   },
@@ -203,7 +203,7 @@ const EXPERIENCE_RAW = [
     overview: "Lead Software Engineer on Student Government's nine-engineer website team, building the Next.js and Puck content management system that will replace SGA's 139-page Squarespace site, so that officers can publish without writing code. I am the team's top code reviewer and lead its accessibility work.",
     points: [
       "Took axe-core WCAG 2.2 AA violations on the editor from 21 to 0 by building an accessibility layer: named controls, contrast moved onto theme tokens, 24-pixel minimum targets, and keyboard-only block editing announced to screen readers through a live region.",
-      "Caught eight photos with no description on SGA's real pages, which axe-core treats as decorative, by writing a pre-publish checker in TypeScript that tests alt text, heading order, link text and contrast computed from the design tokens with WCAG's luminance formula.",
+      "Caught eight photos with no description on SGA's real pages, which axe-core treats as decorative, by writing a pre-publish checker in TypeScript that tests seven WCAG rules, among them alt text, heading order, link text and contrast computed from the design tokens with WCAG's luminance formula.",
       "Shipped two features that had been stuck in review for more than seven months, path revalidation and document folders, by fixing the defects that blocked them, and repaired the editor's double undo, broken text editing and inaccessible move dialog.",
       "Lead code review as the team's top reviewer, approving and merging work from six engineers.",
       "Assessed a move of the database from Supabase to Neon, costing two paths and six risks for the team's decision.",
@@ -264,6 +264,7 @@ const RESEARCH_RAW = [
     work: [
       "Removed a 25.7-year age gap between patients and controls, which a model could learn in place of the disease, by 1:1 age-matching 850 mPower subjects; the gap fell to 0.5 years.",
       "Built a leakage-free evaluation, with cross-validation grouped by subject, a locked test set and DeLong significance tests, then benchmarked more than eight models and six fusion strategies, from early fusion to gated and attention networks over a stacking meta-learner.",
+      "Showed that hand-crafted tapping features beat a 1D convolutional network trained on the raw signal, with cross-validated AUROC of 0.735 against 0.656.",
       "Raised held-out AUROC from 0.720 to 0.774 by stacking voice, tapping and gait (p = 0.080, so the gain is suggestive rather than significant at the conventional threshold).",
       "Caught a signal-processing bug that doubled measured tremor frequency with a synthetic known-frequency test, before it reached the analysis.",
       "Now writing the study up as a paper and extending the multimodal approach.",
@@ -351,7 +352,7 @@ export const PROFILE = {
 
   degree: "B.S. Computer Science and Business Administration, concentration in Financial Technology",
   school: "Khoury College of Computer Sciences and D'Amore-McKim School of Business",
-  gpa: "3.7 / 4.0",
+  gpa: "3.75 / 4.00",
   graduation: "May 2029",
   availability: "June to September 2027",
   honors: "Dean's List (Fall 2025, Spring 2026), Northeastern Honors College",
