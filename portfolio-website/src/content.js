@@ -203,7 +203,7 @@ const EXPERIENCE_RAW = [
     overview: "Lead Software Engineer on Student Government's nine-engineer website team, building the Next.js and Puck content management system that will replace SGA's 139-page Squarespace site, so that officers can publish without writing code. I am the team's top code reviewer and lead its accessibility work.",
     points: [
       "Took axe-core WCAG 2.2 AA violations on the editor from 21 to 0 by building an accessibility layer: named controls, contrast moved onto theme tokens, 24-pixel minimum targets, and keyboard-only block editing announced to screen readers through a live region.",
-      "Caught eight photos with no description on SGA's real pages, which axe-core treats as decorative, by writing a pre-publish checker in TypeScript that tests seven WCAG rules, among them alt text, heading order, link text and contrast computed from the design tokens with WCAG's luminance formula.",
+      "Caught eight photos with no description on SGA's real pages, which axe-core treats as decorative, by writing a pre-publish checker in TypeScript that tests seven WCAG rules, among them alt text, heading order, link text and color contrast, which it computes from the design tokens with WCAG's luminance\u00a0formula.",
       "Shipped two features that had been stuck in review for more than seven months, path revalidation and document folders, by fixing the defects that blocked them, and repaired the editor's double undo, broken text editing and inaccessible move dialog.",
       "Lead code review as the team's top reviewer, approving and merging work from six engineers.",
       "Assessed a move of the database from Supabase to Neon, costing two paths and six risks for the team's decision.",
